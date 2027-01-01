@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T14:25:36-03:00",
+  "updated_at": "2027-01-01T15:02:13-03:00",
   "items": {
     "3176b518b1d9f990a92cb887d6b24dcd09843f2066a2417da94399c437bdcaa2": {
       "signature": "e96a6fa5b1cca48b9adca767362802a06fc7f8154dbe958bf1f02d12db1d10ca",
@@ -48,6 +48,54 @@
       "title": "Edital 10/2026",
       "last_seen": "2027-01-01T10:37:00-03:00",
       "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "7c9f4c7158cde5ec3336a9b2a23c256b90cc44eb448fbfe67a81a2b7d6ba309f": {
+      "signature": "1e436eae490d37b6e5c94f5c27474e12d47763e48820f56011540172bf006f24",
+      "title": "Edital 11/2026",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "599e936ddd34761bfb907cb991be202e183ed42699ca0e963a2ebd8143960d41": {
+      "signature": "223ba3d0930363fd4083116fd95fdbd1b180c48523209b1d76ce52793124faba",
+      "title": "Edital 10/2026",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "666c49c9957530ee78beb30d3f0f6a5875635b8c8010f76e7390b5edca2a9d48": {
+      "signature": "e96a6fa5b1cca48b9adca767362802a06fc7f8154dbe958bf1f02d12db1d10ca",
+      "title": "EDITAL SESAPI/UESPI Nº 08/2026",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "bacfac9f8286e1c34e19c9bfb614f49cbddac45809ac8f2b71dcfe67367e17ac": {
+      "signature": "4149d7d7121efea9247238be11efc2e87b871d22e3ef5ad78f29116411454bf7",
+      "title": "REABERTURA EDITAL SESAPI/UESPI Nº 08/2026",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "adb0399f0eb0666d358227f6bf1e3365ce2e8f81ed8e4f0fa14602fc48ef39bb": {
+      "signature": "5ae3849cf7b7e8534c7e1cf069684d0a1dd50a3a39ec7d13cee9c7c4cdea4535",
+      "title": "EDITAL SESAPI/UESPI Nº 07/202",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "ddae25f23b2dd9399a825841dd4312ecf845c26319a905239a55c048325f28c7": {
+      "signature": "f6844e7ab72d71ccd327bad679d4781bd091eb987b2a0c427531deae1facb4f8",
+      "title": "EDITAL SESAPI/UESPI Nº 06/202",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "864dc6781db5b768252c013ef6ce193e3c2fb2e9e96897a99d2e8e2bb87c391b": {
+      "signature": "cb821adbe8071d08c2955f8f1a253ab32b2a8e4b585fac545755461e3a740212",
+      "title": "REABERTURA EDITAL SESAPI/UESPI Nº 06/2026",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "4c98f2400c0bfe8fea8daed429bfc8009dab110294b9e51039f12e909e32f2c3": {
+      "signature": "50d8db93ef0f3297e33a96d2d4aea7204c051fd324ca0f9de891dfced464bd3d",
+      "title": "01 - EDITAL N.º 01/2026 - ABERTURA DO CONCURSO",
+      "last_seen": "2027-01-01T15:02:13-03:00",
+      "last_notified": "2027-01-01T15:02:13-03:00"
     }
   }
 }
