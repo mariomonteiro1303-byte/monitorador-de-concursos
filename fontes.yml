@@ -10,9 +10,36 @@ max_links_por_fonte: 10
 
 somente_abertos_ou_nao_confirmados: true
 
-estados_prioritarios: [PI, CE, MA, PE, BA, TO]
+estados_prioritarios: [PI, CE, MA, PE, BA, TO, DF]
 
 fontes:
+  - nome: "Banco Central do Brasil - Concursos"
+    url: "https://www.bcb.gov.br/concursos"
+    estado: "DF"
+    local_padrao: "Banco Central do Brasil (Federal)"
+    max_links_por_execucao: 10
+    link_allow_patterns:
+      - "concurso público"
+      - "edital de abertura"
+      - "abertura de inscrições"
+      - "banco central"
+    link_exclude_patterns:
+      - "monitoria"
+      - "vestibular"
+      - "eleição"
+      - "hackathon"
+      - "discente"
+      - "estágio"
+      - "estagio"
+      - "bolsista"
+      - "pós-graduação"
+      - "pós gradua[cç][aã]o"
+      - "prova.*acesso.direto"
+      - 'prova.*pr[eé][-\s]?requisito'
+      - "nota oficial"
+      - "edital de cumprimento"
+      - "desist[eê]ncia"
+
   - nome: "SEAD-PI - Concursos do Estado do Piauí"
     url: "https://app.sead.pi.gov.br/concursos"
     estado: "PI"
@@ -191,6 +218,87 @@ fontes:
       - "processo seletivo simplificado"
       - "concurso.*professor"
       - "técnico administrativo"
+    link_exclude_patterns:
+      - "monitoria"
+      - "vestibular"
+      - "eleição"
+      - "hackathon"
+      - "discente"
+      - "estágio"
+      - "estagio"
+      - "bolsista"
+      - "pós-graduação"
+      - "pós gradua[cç][aã]o"
+      - "prova.*acesso.direto"
+      - 'prova.*pr[eé][-\s]?requisito'
+      - "nota oficial"
+      - "edital de cumprimento"
+      - "desist[eê]ncia"
+
+  - nome: "Cebraspe - Concursos Públicos"
+    url: "https://www.cebraspe.org.br/concursos"
+    estado: "DF"
+    local_padrao: "Cebraspe (Federal)"
+    max_links_por_execucao: 10
+    link_allow_patterns:
+      - "concurso público"
+      - "edital de abertura"
+      - "abertura de inscrições"
+      - "cebraspe"
+    link_exclude_patterns:
+      - "monitoria"
+      - "vestibular"
+      - "eleição"
+      - "hackathon"
+      - "discente"
+      - "estágio"
+      - "estagio"
+      - "bolsista"
+      - "pós-graduação"
+      - "pós gradua[cç][aã]o"
+      - "prova.*acesso.direto"
+      - 'prova.*pr[eé][-\s]?requisito'
+      - "nota oficial"
+      - "edital de cumprimento"
+      - "desist[eê]ncia"
+
+  - nome: "FGV - Concursos e Seleções"
+    url: "https://conhecimento.fgv.br/concursos"
+    estado: "DF"
+    local_padrao: "FGV (Federal)"
+    max_links_por_execucao: 10
+    link_allow_patterns:
+      - "concurso público"
+      - "edital de abertura"
+      - "abertura de inscrições"
+      - "fgv"
+    link_exclude_patterns:
+      - "monitoria"
+      - "vestibular"
+      - "eleição"
+      - "hackathon"
+      - "discente"
+      - "estágio"
+      - "estagio"
+      - "bolsista"
+      - "pós-graduação"
+      - "pós gradua[cç][aã]o"
+      - "prova.*acesso.direto"
+      - 'prova.*pr[eé][-\s]?requisito'
+      - "nota oficial"
+      - "edital de cumprimento"
+      - "desist[eê]ncia"
+
+  - nome: "Gov.br - Portal Único de Concursos Federais"
+    url: "https://www.gov.br/concursos"
+    estado: "DF"
+    local_padrao: "Governo Federal"
+    max_links_por_execucao: 10
+    link_allow_patterns:
+      - "concurso público"
+      - "edital de abertura"
+      - "abertura de inscrições"
+      - "concurso nacional unificado"
     link_exclude_patterns:
       - "monitoria"
       - "vestibular"
