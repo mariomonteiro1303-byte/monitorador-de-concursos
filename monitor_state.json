@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T15:51:36-03:00",
+  "updated_at": "2027-01-01T19:21:19-03:00",
   "items": {
     "3176b518b1d9f990a92cb887d6b24dcd09843f2066a2417da94399c437bdcaa2": {
       "signature": "e96a6fa5b1cca48b9adca767362802a06fc7f8154dbe958bf1f02d12db1d10ca",
@@ -122,16 +122,16 @@
       "last_notified": "2027-01-01T15:26:04-03:00"
     },
     "6631e2edd64631d5d3dd49f487f87027c665263ff1e6a90bb0403610e78e86af": {
-      "signature": "060fadfb22e84d48321f2bb00f6a37f47ca65bbd77e11725e0485f8bfa437bdc",
+      "signature": "abda11d94165193f0c7b65d2a08592b54e000137093ad3c10eaa8df4f4bdaf1c",
       "title": "Concurso Público para Conselho Regional de Psicologia da 5ª Região – CRP/05",
-      "last_seen": "2027-01-01T15:26:04-03:00",
-      "last_notified": "2027-01-01T15:26:04-03:00"
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
     },
     "74bd720b6f65009f38147845f28bc11c25395b4415eee128b6302b173bba7d1f": {
-      "signature": "8669f386bf4810b3caadef15d2f44fdb9faf1477a4c919a03f4ffad74add3838",
+      "signature": "6e7e637dcdf7843c50ba6107136f6feb1cb9635261e236bb1f9f7fc07a28dce8",
       "title": "Concurso Público para a Agência de Águas do Estado de São Paulo - SP Águas",
-      "last_seen": "2027-01-01T15:26:04-03:00",
-      "last_notified": "2027-01-01T15:26:04-03:00"
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
     },
     "a15ef23c51e2c649ca94c32765bc65dd4ba971a53ee536b91cff2776847e9776": {
       "signature": "7ac232f47663ede31e46ebed1e88a77916150dee12b93099b17126d3f5930241",
@@ -270,6 +270,84 @@
       "title": "Saiba mais",
       "last_seen": "2027-01-01T15:51:36-03:00",
       "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "16fece935c4ab539d96c89553f929c080ae250699421293d3ad5c546cbae33cc": {
+      "signature": "a74bc055b36f9f8050bc1890aecb4d9295f0717b26374d842f901045d200c32e",
+      "title": "Concurso Público Nacional Unificado 2",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "f2e685b9ce3bc16d6c5ee48884e5017610b185ffd214f3c1ab723b22fabb48a1": {
+      "signature": "2713d3915e3fe12bf6f8743857ce0c235ab3a78833a65c92624181129a8909e7",
+      "title": "Concurso Público para o Tribunal de Justiça do Estado de Santa Catarina - Juiz Substituto (2026)",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "a043362946d85d2134d55ea52d4473c413c2ba144c5036505f29bfc5bb85c983": {
+      "signature": "a6f9bae57e46f7eb9d86fa0cc22e884fe0ad737dc9136345519b6e43b347d5d8",
+      "title": "Concurso Público para Tribunal de Justiça do Estado do Amapá - Juiz de Direito Substituto",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "eb187dac694660ecdb35c48fdb010d78348176f0513dee55fdbbbae18b70afba": {
+      "signature": "7f893b942ab1c3ddc36763e3e9001b8cfee383de2a927d5120c671ec4afb0ba1",
+      "title": "Concurso Público para a Prefeitura Municipal do Salvador 2026 - Guarda Municipal",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "eeb2f7e9e38342dc1024671fc0f0b15afe5a79b8d6ec4b3ec3de2df378646dd3": {
+      "signature": "21e41e5c8fa6e5cfca2a223346186605944241b0333248f7e6224feacd069e22",
+      "title": "Concurso Público para Secretaria de Planejamento e Gestão do Estado do Rio de Janeiro – SEPLAG/RJ",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "b0cc1e93b64a192beee5f662b734a304e9fdcef90e1a0164c64c89b81c42298a": {
+      "signature": "9e366fe531eea08d585c9af59a2fd10f03c7672ec3955157396147a489f4f58b",
+      "title": "Edital 11/2026",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "440e260e621ef26987b13f5c207ee955d1276cd300a76c0c3bc94ce290fb43de": {
+      "signature": "8b6ac3de0fc09cc513e3201498f1313e4b58549d4087dbc55f20b583bd193ee9",
+      "title": "Edital 10/2026",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "77384411b0c6b77eeeeab57f6439d764dd4052123dd851125bac33e9d9676dc0": {
+      "signature": "06c09b2910371d52bb1587bb99f48310af18e77dacac3d389fbe85f93b1bc622",
+      "title": "EDITAL SESAPI/UESPI Nº 08/2026",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "2052487e14ee3499c0b06a5532fe1b741daf832882349ae745d42a4f61cc5826": {
+      "signature": "29c62478d807a9d11053c770dbd26b038c27ab9e4ccd0f2315d4c1472d463889",
+      "title": "REABERTURA EDITAL SESAPI/UESPI Nº 08/2026",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "c2b264b63b6a0b021587bf422b9cbf0a0923913137054618f47a12fc6c5bd8f0": {
+      "signature": "f0cf463378eb3a64312310f162dd04dec72d548ede741b75f8b8a98945ded394",
+      "title": "EDITAL SESAPI/UESPI Nº 07/202",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "4a76c98168f5889d570fdd43dd6e0254b3fbd5f602b2388f4dfaba458f7e72a4": {
+      "signature": "3beaafdae9b430ce291b02fcc11b84a2b6a0ec85526194df620b673dc886772d",
+      "title": "EDITAL SESAPI/UESPI Nº 06/202",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "8cb5af6a3730db1359df5f472d2b0f90efe76b3263a725ad344bef25ff8bb2f9": {
+      "signature": "093a994e40cc8ce80cde2f11963083001cf02bb9d4851bd6c2e4c7a19bde43ab",
+      "title": "REABERTURA EDITAL SESAPI/UESPI Nº 06/2026",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
+    },
+    "11008e3c580a22dac40cbe88ba456c1772f5c9e368f54f5494c90b3a1f137342": {
+      "signature": "2b51a42d2f440467154fd32bf452a0fd3b81e1eff75a2db1767d08485ed0cbe9",
+      "title": "01 - EDITAL N.º 01/2026 - ABERTURA DO CONCURSO",
+      "last_seen": "2027-01-01T19:21:19-03:00",
+      "last_notified": "2027-01-01T19:21:19-03:00"
     }
   }
 }
