@@ -227,6 +227,23 @@ def datas_em(texto: str) -> list[date]:
 
 def extrair_periodo_inscricao(texto: str) -> tuple[str, date | None, date | None]:
     """Procura datas apenas perto de menções a inscrição, evitando datas da prova."""
+    # Padrões explícitos de período: "de DD/MM/YYYY a DD/MM/YYYY" ou "de DD/MM/YYYY até DD/MM/YYYY"
+    padroes_periodo = [
+        r"de\s+(\d{1,2}[./-]\d{1,2}[./-]20\d{2})\s*(?:a|até|-)\s*(\d{1,2}[./-]\d{1,2}[./-]20\d{2})",
+        r"per[ií]odo\s*(?:de\s+inscri[cç][aã]o)?\s*:?\s*(\d{1,2}[./-]\d{1,2}[./-]20\d{2})\s*(?:a|até|-)\s*(\d{1,2}[./-]\d{1,2}[./-]20\d{2})",
+        r"inscri[cç][oõ]es?\s*(?:de|abertas?)\s+(\d{1,2}[./-]\d{1,2}[./-]20\d{2})\s*(?:a|até|-)\s*(\d{1,2}[./-]\d{1,2}[./-]20\d{2})",
+    ]
+    for padrao in padroes_periodo:
+        m = re.search(padrao, texto, re.I)
+        if m:
+            try:
+                inicio = date(int(m.group(1)[6:10]), int(m.group(1)[3:5]), int(m.group(1)[0:2]))
+                fim = date(int(m.group(2)[6:10]), int(m.group(2)[3:5]), int(m.group(2)[0:2]))
+                return f"{inicio.strftime('%d/%m/%Y')} a {fim.strftime('%d/%m/%Y')}", inicio, fim
+            except ValueError:
+                continue
+
+    # Fallback: buscar datas próximas a menções de inscrição
     for achado in re.finditer(r"inscri[cç][aã]o|inscri[cç][oõ]es|per[ií]odo de inscri", texto, re.I):
         trecho = texto[max(0, achado.start() - 100):achado.end() + 380]
         ds = datas_em(trecho)
@@ -243,6 +260,27 @@ def data_atual() -> date:
     # Isola o relógio para testes determinísticos e evita a mudança de dia
     # antecipada quando o monitor é executado em um servidor com horário UTC.
     return datetime.now(ZoneInfo("America/Fortaleza")).date()
+
+
+# Termos que indicam textos de navegação/menu (não são órgãos)
+TERMOS_NAVEGACAO = re.compile(
+    r"\b(pular para o conte[uú]do|navega[cç][aã]o principal|quem somos|acessibilidade|"
+    r"saiba mais|menu|rodap[eé]|footer|header|programa|planserv|"
+    r"bahia mais digital|ir para|acesso r[aá]pido|pular para|conte[uú]do principal|"
+    r"acessar|acesso|inicial|home|portal|busca|pesquisa|mapa do site|"
+    r"fale conosco|ouvidoria|transpar[eê]ncia|legisla[cç][aã]o|"
+    r"servi[cç]os|not[ií]cias|imprensa|licita[cç][oõ]es|contratos)\b",
+    re.I,
+)
+
+# Termos que indicam textos de navegação/menu em inglês
+TERMOS_NAVEGACAO_EN = re.compile(
+    r"\b(skip to content|main navigation|who we are|accessibility|learn more|"
+    r"menu|footer|header|program|go to|quick access|skip to|main content|"
+    r"access|home|portal|search|site map|contact us|ombudsman|transparency|"
+    r"legislation|services|news|press|bidding|contracts)\b",
+    re.I,
+)
 
 
 def classificar_situacao(texto: str, inicio: date | None, fim: date | None) -> str:
@@ -268,16 +306,19 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
     texto = limpar_texto(texto)
     periodo, inicio, fim = extrair_periodo_inscricao(texto)
 
+    # --- Órgão / Instituição ---
     orgao = titulo
     match_orgao = re.search(
-        r"((?:PREFEITURA|CÂMARA MUNICIPAL|CAMARA MUNICIPAL|SECRETARIA|UNIVERSIDADE|INSTITUTO|GOVERNO DO ESTADO|TRIBUNAL)[^.;]{0,130})",
+        r"((?:PREFEITURA|C[ÂA]MARA MUNICIPAL|SECRETARIA|UNIVERSIDADE|INSTITUTO|GOVERNO DO ESTADO|TRIBUNAL|MINIST[EÉ]RIO|BANCO CENTRAL|CONSELHO|AG[EÊ]NCIA|TRIBUNAL DE CONTAS|DEFENSORIA|MINIST[EÉ]RIO P[UÚ]BLICO)[^.;]{0,130})",
         texto, re.I,
     )
     if match_orgao:
-        # Se o texto identifica explicitamente o órgão, ele prevalece sobre um título
-        # genérico como "Edital de abertura" ou "Concurso Público 001/2026".
-        orgao = limpar_texto(match_orgao.group(1))
+        candidato = limpar_texto(match_orgao.group(1))
+        # Filtrar textos de navegação/menu
+        if not TERMOS_NAVEGACAO.search(candidato) and not TERMOS_NAVEGACAO_EN.search(candidato):
+            orgao = candidato
 
+    # --- Nível de Escolaridade ---
     nivel = []
     for termo in ("fundamental", "médio", "medio", "técnico", "tecnico", "superior"):
         if re.search(rf"\b{re.escape(termo)}\b", texto, re.I):
@@ -286,11 +327,13 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
                 nivel.append(rotulo)
     nivel_texto = ", ".join(nivel)
 
+    # --- Vagas / Cadastro Reserva ---
     vagas = ""
     padroes_vagas = [
-        r"(.{0,80}\b\d[\d.]*\s+vagas?\b.{0,80})",
-        r"(.{0,100}\bcadastro\s+de\s+reserva\b.{0,80})",
-        r"(.{0,80}\bforma[cç][aã]o\s+de\s+cadastro\s+reserva\b.{0,80})",
+        r"(\d[\d.]*\s+vagas?(?:\s+e\s+formação\s+de\s+cadastro\s+de\s+reserva)?(?:\s+cadastro\s+de\s+reserva)?)(?:\s*[.;]|$)",
+        r"(\d[\d.]*\s+vagas?(?:\s+de\s+cadastro\s+de\s+reserva)?)",
+        r"(cadastro\s+de\s+reserva(?:\s+com\s+\d[\d.]*\s+vagas?)?)",
+        r"(forma[cç][aã]o\s+de\s+cadastro\s+reserva(?:\s+com\s+\d[\d.]*\s+vagas?)?)",
     ]
     for padrao in padroes_vagas:
         m = re.search(padrao, texto, re.I)
@@ -298,6 +341,7 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
             vagas = limpar_texto(m.group(1))
             break
 
+    # --- Remuneração Inicial ---
     remuneracao = ""
     m = re.search(r"(?:sal[aá]rio|remunera[cç][aã]o|vencimento|subs[ií]dio)[^.;]{0,100}?R\$\s?[\d.]+(?:,\d{2})?", texto, re.I)
     if m:
@@ -307,11 +351,13 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
         if m and re.search(r"sal[aá]rio|remunera[cç][aã]o|vencimento|subs[ií]dio", texto[max(0, m.start()-100):m.start()+40], re.I):
             remuneracao = m.group(0)
 
+    # --- Taxa de Inscrição ---
     taxa = ""
     m = re.search(r"taxa de inscri[cç][aã]o[^.;]{0,100}?R\$\s?[\d.]+(?:,\d{2})?", texto, re.I)
     if m:
         taxa = limpar_texto(m.group(0))
 
+    # --- Banca Organizadora ---
     banca = ""
     bancas = ["Cebraspe", "FGV", "Fundação Getulio Vargas", "Fundação Getúlio Vargas",
               "FCC", "Fundação Carlos Chagas", "Instituto AOCP", "AOCP",
@@ -322,10 +368,12 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
             banca = nome
             break
 
+    # --- Área de Atuação ---
     area = extrair_valor_apos_rotulo(texto, [r"[áa]rea de atua[cç][aã]o\s*[:\\-]", r"[áa]rea\s*[:\\-]"])
     if not area:
         area = ""
 
+    # --- Data da Prova ---
     prova = ""
     m = re.search(r"(?:prova objetiva|prova escrita|data da prova|realiza[cç][aã]o das provas)[^.;]{0,220}", texto, re.I)
     if m:
@@ -335,10 +383,20 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
         else:
             prova = limpar_texto(m.group(0))
 
+    # --- Local / Abrangência ---
     local = str(fonte.get("local_padrao", ""))
-    match_local = re.search(r"(?:local de realiza[cç][aã]o|munic[ií]pio|cidade)\s*[:\\-]\s*([^.;]{3,90})", texto, re.I)
+    # Tentar extrair do texto primeiro
+    match_local = re.search(r"(?:local de realiza[cç][aã]o|munic[ií]pio|cidade|abrang[eê]ncia|estado|regi[ãa]o)\s*[:\\-]\s*([^.;]{3,90})", texto, re.I)
     if match_local:
-        local = limpar_texto(match_local.group(1))
+        local_candidato = limpar_texto(match_local.group(1))
+        if not TERMOS_NAVEGACAO.search(local_candidato) and not TERMOS_NAVEGACAO_EN.search(local_candidato):
+            local = local_candidato
+    # Se não achou, tentar padrão "Cidade - UF" ou "Estado"
+    if local == str(fonte.get("local_padrao", "")):
+        # Procurar padrão UF (ex: "São Paulo - SP", "Rio de Janeiro - RJ")
+        match_uf = re.search(r"([A-Za-zÀ-ÿ\s]+?\s*-\s*[A-Z]{2})(?:\s*[.;]|$)", texto)
+        if match_uf:
+            local = limpar_texto(match_uf.group(1))
 
     situacao = classificar_situacao(texto, inicio, fim)
     resultado = {

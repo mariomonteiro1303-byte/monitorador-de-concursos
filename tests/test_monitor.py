@@ -72,10 +72,11 @@ class TestMonitor(unittest.TestCase):
         fontes = {fonte["nome"]: fonte for fonte in monitor.carregar_configuracao()["fontes"]}
         casos = (
             ("ALECE - Concursos da Assembleia Legislativa do Ceará", "Edital 01/{ano}"),
-            ("SAD-PE - Seleções simplificadas em andamento", "Seleção 01/{ano}"),
-            ("SAD-PE - Seleções simplificadas em andamento", "Professor 01/{ano}"),
+            ("FGV Conhecimento - Concursos e Seleções", "Concurso Público 01/{ano}"),
+            ("FGV Conhecimento - Concursos e Seleções", "Edital de abertura 01/{ano}"),
             ("SAEB-BA - Editais da Secretaria da Administração da Bahia", "Concurso público 01/{ano}"),
             ("SAEB-BA - Editais da Secretaria da Administração da Bahia", "Seleção Reda 01/{ano}"),
+            ("Cebraspe - Concursos Públicos", "Concurso Público 01/{ano}"),
         )
         for fonte, modelo in casos:
             for ano in (2026, 2027, 2028):

@@ -36,17 +36,7 @@ bancas_conhecidas: [
 
 fontes:
   # ==================== FEDERAIS (Portais Agregadores) ====================
-  - nome: "Gov.br - Portal Único de Concursos Federais"
-    url: "https://www.gov.br/concursos"
-    estado: "DF"
-    local_padrao: "Governo Federal"
-    max_links_por_execucao: 15
-    link_allow_patterns:
-      - "concurso público"
-      - "edital de abertura"
-      - "abertura de inscrições"
-      - "concurso nacional unificado"
-      - "CNU"
+  # Gov.br removido: URL retorna 404. Usar portais das bancas (Cebraspe, FGV) + bancas_conhecidas.
 
   - nome: "Banco Central do Brasil - Concursos"
     url: "https://www.bcb.gov.br/concursos"
@@ -71,6 +61,17 @@ fontes:
       - "abertura de inscrições"
       - "cebraspe"
       - "cespe"
+    link_exclude_patterns:
+      - "pular para o conteúdo"
+      - "navegação"
+      - "menu"
+      - "rodapé"
+      - "footer"
+      - "header"
+      - "acessibilidade"
+      - "saiba mais"
+      - "ir para"
+      - "acesso rápido"
 
   - nome: "FGV Conhecimento - Concursos e Seleções"
     url: "https://conhecimento.fgv.br/concursos"
@@ -83,6 +84,21 @@ fontes:
       - "abertura de inscrições"
       - "fgv"
       - "fundação getulio vargas"
+    link_exclude_patterns:
+      - "pular para o conteúdo"
+      - "navegação principal"
+      - "quem somos"
+      - "acessibilidade"
+      - "saiba mais"
+      - "menu"
+      - "rodapé"
+      - "footer"
+      - "header"
+      - "programa"
+      - "planserv"
+      - "bahia mais digital"
+      - "ir para"
+      - "acesso rápido"
 
   # ==================== ESTADUAIS / MUNICIPAIS ====================
   - nome: "SEAD-PI - Concursos do Estado do Piauí"
@@ -107,34 +123,35 @@ fontes:
       - "edital de abertura"
       - "concurso público.*20[0-9]{2}"
 
-  - nome: "SAD-PE - Concursos em andamento"
-    url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/74-concursos-em-andamento"
-    estado: "PE"
-    local_padrao: "Estado de Pernambuco"
-    max_links_por_execucao: 10
-    link_allow_patterns:
-      - "Concurso Público Unificado"
-      - "Polícia Civil"
-      - "Polícia Científica"
-      - "Soldados da Polícia Militar"
-      - "Soldados do Bombeiro"
-      - "Analista e Técnico em Gestão Universitária"
-      - "edital de abertura"
-
-  - nome: "SAD-PE - Seleções simplificadas em andamento"
-    url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/23208-selecoes-simplificadas-andamento"
-    estado: "PE"
-    local_padrao: "Estado de Pernambuco"
-    max_links_por_execucao: 10
-    link_allow_patterns:
-      - "seleção simplificada"
-      - "seleção.*20[0-9]{2}"
-      - "processo seletivo"
-      - "edital de abertura"
-      - "nível superior.*20[0-9]{2}"
-      - "nível técnico.*20[0-9]{2}"
-      - "professor.*20[0-9]{2}"
-      - "analista.*20[0-9]{2}"
+  # ==================== TEMPORARIAMENTE DESABILITADOS (timeout constante) ====================
+  # - nome: "SAD-PE - Concursos em andamento"
+  #   url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/74-concursos-em-andamento"
+  #   estado: "PE"
+  #   local_padrao: "Estado de Pernambuco"
+  #   max_links_por_execucao: 10
+  #   link_allow_patterns:
+  #     - "Concurso Público Unificado"
+  #     - "Polícia Civil"
+  #     - "Polícia Científica"
+  #     - "Soldados da Polícia Militar"
+  #     - "Soldados do Bombeiro"
+  #     - "Analista e Técnico em Gestão Universitária"
+  #     - "edital de abertura"
+  #
+  # - nome: "SAD-PE - Seleções simplificadas em andamento"
+  #   url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/23208-selecoes-simplificadas-andamento"
+  #   estado: "PE"
+  #   local_padrao: "Estado de Pernambuco"
+  #   max_links_por_execucao: 10
+  #   link_allow_patterns:
+  #     - "seleção simplificada"
+  #     - "seleção.*20[0-9]{2}"
+  #     - "processo seletivo"
+  #     - "edital de abertura"
+  #     - "nível superior.*20[0-9]{2}"
+  #     - "nível técnico.*20[0-9]{2}"
+  #     - "professor.*20[0-9]{2}"
+  #     - "analista.*20[0-9]{2}"
 
   - nome: "SAEB-BA - Editais da Secretaria da Administração da Bahia"
     url: "https://www.ba.gov.br/administracao/editais"
