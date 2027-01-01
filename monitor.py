@@ -138,7 +138,11 @@ def carregar_configuracao() -> dict[str, Any]:
         raise ValueError("Nenhuma fonte configurada em fontes.yml.")
     config.setdefault("max_links_por_fonte", 12)
     config.setdefault("somente_abertos_ou_nao_confirmados", True)
-    config.setdefault("estados_prioritarios", ["PI", "CE", "MA", "PE", "BA", "TO"])
+    config.setdefault("estados_prioritarios", ["PI", "CE", "MA", "PE", "BA", "TO", "DF"])
+    # Bancas conhecidas: usadas como padrões de busca em TODAS as fontes
+    config.setdefault("bancas_conhecidas", [])
+    # Padrões de exclusão globais: aplicados a TODAS as fontes
+    config.setdefault("padroes_exclusao_globais", [])
     return config
 
 
@@ -373,25 +377,35 @@ def texto_contexto_link(ancora: Any) -> str:
     return " | ".join(partes)
 
 
-def link_candidato(texto_link: str, contexto: str, fonte: dict[str, Any]) -> bool:
-    """Aplica padrões por fonte e bloqueia links de atos posteriores."""
+def link_candidato(texto_link: str, contexto: str, fonte: dict[str, Any], config: dict[str, Any] = None) -> bool:
+    """Aplica padrões por fonte e globais, bloqueia links de atos posteriores."""
+    if config is None:
+        config = {}
     combinado = limpar_texto(f"{texto_link} {contexto}")
     if not combinado or tem_termo_excluido(texto_link):
         return False
     # Em botões genéricos (ex.: "Baixar"), o contexto do cartão identifica o tipo de ato.
     if texto_link.casefold() in {"baixar", "download", "ver", "visualizar", "arquivo", "abrir"} and tem_termo_excluido(contexto):
         return False
-    # Permite excluir assuntos não relacionados ao provimento de cargos, como vestibular e monitoria.
+    # Exclusões globais (aplicadas a TODAS as fontes)
+    exclusoes_globais = config.get("padroes_exclusao_globais", [])
+    if any(re.search(p, combinado, re.I) for p in exclusoes_globais):
+        return False
+    # Exclusões específicas da fonte
     exclusoes_fonte = fonte.get("link_exclude_patterns", [])
     if any(re.search(p, combinado, re.I) for p in exclusoes_fonte):
         return False
-    filtros = fonte.get("link_allow_patterns", [])
+    # Permitidos: padrões da fonte + bancas conhecidas (globais)
+    filtros = list(fonte.get("link_allow_patterns", []))
+    bancas = config.get("bancas_conhecidas", [])
+    if bancas:
+        filtros.extend(bancas)
     if filtros:
         return any(re.search(p, combinado, re.I) for p in filtros)
     return bool(TERMOS_RELEVANTES.search(texto_link))
 
 
-def coletar_links_candidatos(soup: BeautifulSoup, pagina_url: str, fonte: dict[str, Any], limite: int) -> list[tuple[str, str, str]]:
+def coletar_links_candidatos(soup: BeautifulSoup, pagina_url: str, fonte: dict[str, Any], limite: int, config: dict[str, Any] = None) -> list[tuple[str, str, str]]:
     """Coleta somente links cuja legenda/contexto sugere abertura de concurso."""
     seletor = fonte.get("seletor_links", "a[href]")
     vistos: set[str] = set()
@@ -402,7 +416,7 @@ def coletar_links_candidatos(soup: BeautifulSoup, pagina_url: str, fonte: dict[s
             continue
         titulo = limpar_texto(ancora.get_text(" ", strip=True))
         contexto = texto_contexto_link(ancora)
-        if not link_candidato(titulo, contexto, fonte):
+        if not link_candidato(titulo, contexto, fonte, config):
             continue
         # Botões como "Baixar" recebem o nome do concurso do contexto local, se encontrado.
         if titulo.casefold() in {"baixar", "download", "ver", "visualizar", "arquivo", "abrir"}:
@@ -500,8 +514,10 @@ def consultar_candidato(titulo: str, url: str, contexto: str, fonte: dict[str, A
         return None
 
 
-def buscar_fonte(fonte: dict[str, Any], sessao: requests.Session, limite_global: int) -> ResultadoFonte:
+def buscar_fonte(fonte: dict[str, Any], sessao: requests.Session, limite_global: int, config: dict[str, Any] = None) -> ResultadoFonte:
     """Consulta uma fonte uma única vez e contabiliza problemas nos detalhes."""
+    if config is None:
+        config = {}
     nome = str(fonte.get("nome", "Fonte sem nome"))
     url = str(fonte.get("url", "")).strip()
     erros: list[str] = []
@@ -521,7 +537,7 @@ def buscar_fonte(fonte: dict[str, Any], sessao: requests.Session, limite_global:
 
     if soup is None:
         return ResultadoFonte(nome, url, [], [f"{nome}: HTML não interpretável"], False)
-    candidatos = coletar_links_candidatos(soup, url_final, fonte, int(fonte.get("max_links_por_execucao", limite_global)))
+    candidatos = coletar_links_candidatos(soup, url_final, fonte, int(fonte.get("max_links_por_execucao", limite_global)), config)
     concursos: list[dict[str, str]] = []
     for titulo, link, contexto in candidatos:
         time.sleep(0.15)
@@ -722,7 +738,7 @@ def main() -> int:
                 if not isinstance(fonte, dict) or not fonte.get("url"):
                     resultado = ResultadoFonte("Fonte inválida", "", [], ["Entrada de fonte inválida ou sem URL."], False)
                 else:
-                    resultado = buscar_fonte(fonte, sessao, limite)
+                    resultado = buscar_fonte(fonte, sessao, limite, config)
                 fontes.append(resultado)
                 resultados.extend(resultado.concursos)
                 erros.extend(resultado.erros)

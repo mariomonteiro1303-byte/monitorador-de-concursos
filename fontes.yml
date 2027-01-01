@@ -1,7 +1,10 @@
-# Fontes oficiais iniciais. A cobertura NÃO é exaustiva para todos os municípios
-# ou órgãos estaduais. Cada fonte deve ser revalidada periodicamente.
+# Fontes oficiais de concursos públicos.
+# A cobertura NÃO é exaustiva. Cada fonte deve ser revalidada periodicamente.
 #
-# Os filtros de links priorizam editais de abertura e excluem atos posteriores.
+# ESTRUTURA:
+# - fontes: portais oficiais que PUBLICAM editais (sites de órgãos, bancas, agregadores)
+# - bancas_conhecidas: lista de bancas organizadoras usadas como padrões de busca
+#   em TODAS as fontes para capturar editais de qualquer banca.
 #
 # Quando o título exige um ano, o padrão 20[0-9]{2} aceita editais de vários anos;
 # a situação das inscrições é avaliada no monitor, independentemente do ano do título.
@@ -10,9 +13,41 @@ max_links_por_fonte: 10
 
 somente_abertos_ou_nao_confirmados: true
 
+# Estados cobertos (para logs e priorização). DF = Federal.
 estados_prioritarios: [PI, CE, MA, PE, BA, TO, DF]
 
+# BANCAS ORGANIZADORAS CONHECIDAS (Federal + Estaduais)
+# Usadas como link_allow_patterns em TODAS as fontes para não perder editais
+# de bancas que não têm portal próprio monitorado.
+bancas_conhecidas: [
+  "Cebraspe", "Cespe", "FGV", "Fundação Getulio Vargas", "Fundação Getúlio Vargas",
+  "FCC", "Fundação Carlos Chagas", "Instituto AOCP", "AOCP",
+  "IBFC", "Consulplan", "Vunesp", "Idecan", "Iades", "Instituto Quadrix",
+  "Instituto Legatus", "ICAP", "COPESE", "Uespi", "Uece", "Uefs", "Ufba",
+  "UFPI", "UFPE", "UFBA", "UFMA", "UFCE", "UFT", "UnB", "UFRJ", "UFSC",
+  "Fundação Vunesp", "Fundação Cesgranrio", "Cesgranrio",
+  "Instituto Access", "Access", "Instituto Mais", "Mais",
+  "Instituto Selecon", "Selecon", "Instituto Consulplan",
+  "Instituto Verbena", "Verbena", "Instituto Nosso Rumo", "Nosso Rumo",
+  "Instituto Avança SP", "Avança SP", "Instituto IMAP", "IMAP",
+  "Instituto Brasil", "Brasil", "Instituto Euclides", "Euclides",
+  "Instituto Qualifica", "Qualifica", "Instituto IBDO", "IBDO"
+]
+
 fontes:
+  # ==================== FEDERAIS (Portais Agregadores) ====================
+  - nome: "Gov.br - Portal Único de Concursos Federais"
+    url: "https://www.gov.br/concursos"
+    estado: "DF"
+    local_padrao: "Governo Federal"
+    max_links_por_execucao: 15
+    link_allow_patterns:
+      - "concurso público"
+      - "edital de abertura"
+      - "abertura de inscrições"
+      - "concurso nacional unificado"
+      - "CNU"
+
   - nome: "Banco Central do Brasil - Concursos"
     url: "https://www.bcb.gov.br/concursos"
     estado: "DF"
@@ -23,23 +58,33 @@ fontes:
       - "edital de abertura"
       - "abertura de inscrições"
       - "banco central"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
+  # ==================== BANCAS COM PORTAL PRÓPRIO ====================
+  - nome: "Cebraspe - Concursos Públicos"
+    url: "https://www.cebraspe.org.br/concursos"
+    estado: "DF"
+    local_padrao: "Cebraspe (Federal)"
+    max_links_por_execucao: 15
+    link_allow_patterns:
+      - "concurso público"
+      - "edital de abertura"
+      - "abertura de inscrições"
+      - "cebraspe"
+      - "cespe"
+
+  - nome: "FGV Conhecimento - Concursos e Seleções"
+    url: "https://conhecimento.fgv.br/concursos"
+    estado: "DF"
+    local_padrao: "FGV (Federal)"
+    max_links_por_execucao: 15
+    link_allow_patterns:
+      - "concurso público"
+      - "edital de abertura"
+      - "abertura de inscrições"
+      - "fgv"
+      - "fundação getulio vargas"
+
+  # ==================== ESTADUAIS / MUNICIPAIS ====================
   - nome: "SEAD-PI - Concursos do Estado do Piauí"
     url: "https://app.sead.pi.gov.br/concursos"
     estado: "PI"
@@ -51,22 +96,6 @@ fontes:
       - "processo seletivo"
       - "abertura de inscrições"
       - "reabertura de inscrições"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
   - nome: "ALECE - Concursos da Assembleia Legislativa do Ceará"
     url: "https://transparencia.al.ce.gov.br/portal/concursos-publicos"
@@ -77,22 +106,6 @@ fontes:
       - "edital.*20[0-9]{2}"
       - "edital de abertura"
       - "concurso público.*20[0-9]{2}"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
   - nome: "SAD-PE - Concursos em andamento"
     url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/74-concursos-em-andamento"
@@ -107,22 +120,6 @@ fontes:
       - "Soldados do Bombeiro"
       - "Analista e Técnico em Gestão Universitária"
       - "edital de abertura"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
   - nome: "SAD-PE - Seleções simplificadas em andamento"
     url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/23208-selecoes-simplificadas-andamento"
@@ -138,22 +135,6 @@ fontes:
       - "nível técnico.*20[0-9]{2}"
       - "professor.*20[0-9]{2}"
       - "analista.*20[0-9]{2}"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
   - nome: "SAEB-BA - Editais da Secretaria da Administração da Bahia"
     url: "https://www.ba.gov.br/administracao/editais"
@@ -165,22 +146,6 @@ fontes:
       - "Seleção Reda.*20[0-9]{2}"
       - "processo seletivo.*20[0-9]{2}"
       - "concurso público.*20[0-9]{2}"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
   - nome: "Prefeitura de Feira Nova do Maranhão - Concursos"
     url: "https://www.feiranovadomaranhao.ma.gov.br/concursos"
@@ -191,22 +156,6 @@ fontes:
       - "CONCURSO PÚBLICO"
       - "EDITAL DE CONCURSO"
       - "PROCESSO SELETIVO"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
   - nome: "UNITINS - editais públicos da universidade estadual do Tocantins"
     url: "https://unitins.br/Concursos/Publico/Home/Todos"
@@ -218,107 +167,27 @@ fontes:
       - "processo seletivo simplificado"
       - "concurso.*professor"
       - "técnico administrativo"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
 
-  - nome: "Cebraspe - Concursos Públicos"
-    url: "https://www.cebraspe.org.br/concursos"
-    estado: "DF"
-    local_padrao: "Cebraspe (Federal)"
-    max_links_por_execucao: 10
-    link_allow_patterns:
-      - "concurso público"
-      - "edital de abertura"
-      - "abertura de inscrições"
-      - "cebraspe"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
-
-  - nome: "FGV - Concursos e Seleções"
-    url: "https://conhecimento.fgv.br/concursos"
-    estado: "DF"
-    local_padrao: "FGV (Federal)"
-    max_links_por_execucao: 10
-    link_allow_patterns:
-      - "concurso público"
-      - "edital de abertura"
-      - "abertura de inscrições"
-      - "fgv"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
-
-  - nome: "Gov.br - Portal Único de Concursos Federais"
-    url: "https://www.gov.br/concursos"
-    estado: "DF"
-    local_padrao: "Governo Federal"
-    max_links_por_execucao: 10
-    link_allow_patterns:
-      - "concurso público"
-      - "edital de abertura"
-      - "abertura de inscrições"
-      - "concurso nacional unificado"
-    link_exclude_patterns:
-      - "monitoria"
-      - "vestibular"
-      - "eleição"
-      - "hackathon"
-      - "discente"
-      - "estágio"
-      - "estagio"
-      - "bolsista"
-      - "pós-graduação"
-      - "pós gradua[cç][aã]o"
-      - "prova.*acesso.direto"
-      - 'prova.*pr[eé][-\s]?requisito'
-      - "nota oficial"
-      - "edital de cumprimento"
-      - "desist[eê]ncia"
+# Padrões de EXCLUSÃO aplicados a TODAS as fontes (além dos específicos por fonte)
+# Evita capturar: resultados, retificações, convocações, nomeações, homologações,
+# provas, cadernos, monitoria, vestibular, estágio, etc.
+padroes_exclusao_globais: [
+  "retifica", "resultad", "gabarit", "convoca", "nomea",
+  "homologa", "classifica", "impugna", "reembols", "suspens",
+  "pedido de isen", "lista de aprovados", "respostas? aos recursos",
+  "recurso contra o resultado", "desist", "reintegra",
+  "sub[-_ ]?judice", "edital de cumprimento", "nota oficial",
+  "cadernos? de provas?", "provas?[-_ ]?(de)?[-_ ]?(acesso[-_ ]direto|pr[eé][-_ ]requisito)",
+  "portaria (de )?comiss[aã]o organizadora", "comiss[aã]o organizadora do edital",
+  "pedido de final de fila", "est[aá]gio", "visualizar",
+  "monitoria", "vestibular", "eleição", "hackathon", "discente",
+  "bolsista", "pós[- ]gradua", "estagio"
+]
 
 # Observações de cobertura:
-# - As fontes de MA e TO, nesta primeira versão, não representam todos os concursos
-#   estaduais/municipais desses estados. Feira Nova é uma fonte municipal de MA.
-# - O portal de concursos públicos do Tocantins precisa de validação de uma página
-#   central funcional antes de ativá-lo; evitar inventar um endpoint.
+# - As fontes estaduais/municipais não representam todos os concursos desses estados.
+# - O portal Gov.br é o agregador oficial federal; bancas individuais (Cebraspe, FGV)
+#   são monitoradas separadamente para redundância.
+# - A lista 'bancas_conhecidas' permite capturar editais de qualquer banca
+#   em QUALQUER fonte, mesmo que a banca não tenha portal próprio monitorado.
 # - Fontes federais e outros municípios serão adicionados após validação de cada URL.
