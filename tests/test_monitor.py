@@ -214,7 +214,6 @@ class TestMonitor(unittest.TestCase):
         self.assertFalse(resultado.consultada)
         self.assertTrue(resultado.erros)
 
-
     def test_rejeita_documentos_observados_nos_logs(self):
         # Inclui títulos reais e variações com underscores de nomes de arquivos.
         casos = (

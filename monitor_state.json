@@ -31,47 +31,11 @@
       "last_seen": "2026-10-21T18:48:00-03:00",
       "last_notified": "2026-10-21T18:48:00-03:00"
     },
-    "b802622119513ac1fc00fcd823bde90b68c417aacb99718547b8ae2258d5196f": {
-      "signature": "552fb227b264b1b79243c49e921df9afe9720a1065af432a34ab7e42e15fa500",
-      "title": "Portaria Comissão Organizadora Edital 05/2026",
-      "last_seen": "2026-10-21T18:48:00-03:00",
-      "last_notified": "2026-10-21T18:48:00-03:00"
-    },
-    "38b22fd05bd86288635f4f4996072c81934460ba3aa12c39a2f8bd85b665f1bb": {
-      "signature": "c7d896014165505d65e99df8c4d8827fb5c56fe23d33d73d3e66035213400ade",
-      "title": "EDITAL Nº 04/2026 – PROCESSO SELETIVO DE ESTÁGIO EXTRACURRICULAR REMUNERADO",
-      "last_seen": "2026-10-21T18:48:00-03:00",
-      "last_notified": "2026-10-21T18:48:00-03:00"
-    },
     "4d5b7128dd6ab9f918893304916e5801d78ce7876871a9fba533f615c866a6e1": {
       "signature": "50d8db93ef0f3297e33a96d2d4aea7204c051fd324ca0f9de891dfced464bd3d",
       "title": "01 - EDITAL n.º 01/2026 - ABERTURA DO CONCURSO",
       "last_seen": "2026-10-21T18:48:00-03:00",
       "last_notified": "2026-10-21T18:48:00-03:00"
-    },
-    "0b732a1dc91e13ca82ea51416f0a7cac327afa8119dfe4504f52a83aac1a10c7": {
-      "signature": "e4c36cc7acc566362c1b3af834c64a2bdc70b79309a9d6751d9ab0256ddac4f0",
-      "title": "28 - EDITAL DE DESISTÊNCIA Nº 01-2026",
-      "last_seen": "2026-10-21T18:48:00-03:00",
-      "last_notified": "2026-10-21T18:48:00-03:00"
-    },
-    "ea1bfb09b4e3a09ea79c07d4645d66e0c2b0d64c6b07e92711738f6d7a18438e": {
-      "signature": "63718e2f469e14fc5ac036f0bfa42fe95a5b3b9bbd5a1fcfc5c9b5c7d67d349b",
-      "title": "29 - EDITAL DE DESISTÊNCIA Nº 02-2026",
-      "last_seen": "2026-10-21T18:48:00-03:00",
-      "last_notified": "2026-10-21T18:48:00-03:00"
-    },
-    "7dc6f048ddd7980440b94cf06857a40b494b19c0ba8d441c199fe9e2ffa87285": {
-      "signature": "62aa46a92dc9f9d3f4507642db80365f395794eb0bbcbeb770d0bcbbbf227111",
-      "title": "Partiu Estágio - Edital 001/2024",
-      "last_seen": "2026-10-21T18:48:00-03:00",
-      "last_notified": "2026-10-21T18:48:00-03:00"
-    },
-    "b66bf6a089ae9abc4b911ff333e946dec55fc8589dabe94f929c649cdd65933a": {
-      "signature": "e6523f183eea7c572446a19eea0139adaae4139ac41bb658d2cf91b167c421de",
-      "title": "PORTARIA",
-      "last_seen": "2026-10-28T13:55:48-03:00",
-      "last_notified": "2026-10-28T13:55:48-03:00"
     },
     "3536103f9ad990b9fc6887b01d1f7854cbb889072cf5da3f46f2dd4619b9e2a0": {
       "signature": "1e436eae490d37b6e5c94f5c27474e12d47763e48820f56011540172bf006f24",
@@ -84,108 +48,6 @@
       "title": "Edital 10/2026",
       "last_seen": "2027-01-01T10:37:00-03:00",
       "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "de29e942767cb8df51319dcfc6a32d75e4a8f908a5151dd3b03996b925679fc5": {
-      "signature": "fdf41bef1222a7d136c482e03d5fb93ec13435f64a37a0795fbbdfba9fe043cc",
-      "title": "PROVA_ACESSO_DIRETO_EDITAL_12-2026",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "a44f7dae20bdad36155cd6f954430bb1ba15c348b8d19e9be7d99c19ca064cb6": {
-      "signature": "ce8e3d3be38be2056096d6d0aa05390571fa5ed5607996ff319111893d0aeb3c",
-      "title": "PROVA_PRÉ-REQUISITO_CARDIOLOGIA_EDITAL_12-2026",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "7aa9ecf4eb36918f3b31c48385661ef96771bed54b2931754060e2778a409b66": {
-      "signature": "8650181ec99036b963bcce67b4eca02cb35d54e46c1f45fb93cb5d4687722f7e",
-      "title": "PROVA_PRÉ-REQUISITO_NEONATOLOGIA_EDITAL_12-2026",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "191c83bff4a25889a33e3ec052bced8287d346c5da30bd3b539d73e2155f7bc0": {
-      "signature": "2a4ceb716481b9827df4529b5a1048772aed126ba76abf204e2de52f56ccec25",
-      "title": "NOTA OFICIAL - EDITAL 12/2026",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "635abdf1fa31b382a4fc5f4658ff247fa74a1a4db4719725e238a23bd2cc7232": {
-      "signature": "2fa14db68982b174a6fd7a47c337aff93f0a30a7c8c2e4d665a91c9e64c7c581",
-      "title": "13 - EDITAL DE CUMPRIMENTO N 02.2026 - REINTEGRAÇÃO SABRINA FERNANDES DE ANDRADE SUB JUDICE",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "afb5578f1d1c2b19acc47750e0e829aee591d3cf30c81c15b0368aa520892e4b": {
-      "signature": "a4ffce18f08a565084be05217805ae479b7d933080a6975ee335fc0217aea45e",
-      "title": "15 - EDITAL DE CUMPRIMENTO N 04.2026, DE 25 DE NOVEMBRO DE 2026 - REINTEGRAÇÃO",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "177f011ddb339d3eb14901a1f3c05ae8add604cc36732e271afffe97c3f4f3cf": {
-      "signature": "58020485d29562831f075ee7f7d12470cf6cd8270bcdc83d181b794f839f5bb3",
-      "title": "18 - EDITAL DE CUMPRIMENTO Nº 06.2026, DE 16 DE DEZEMBRO DE 2026 - REINTEGRAÇÃO - RANIERI MONTE E SILVA",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "df91b34dcb2655b5c7b21f194692afb46f02cfb5d9b3e6699331b5c01d6d9d5e": {
-      "signature": "913f341d97c54d3c12beaa6e80195e05e8557770dd25c7fc0138e88df68e1aa9",
-      "title": "19 - EDITAL DE CUMPRIMENTO Nº 07.2026, DE 16 DE DEZEMBRO DE 2026 - RES. DEF. OBJ - RANIERI MONTE E SILVA",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "ac572bbc846af7cf3e28791fd07a077266e2eaa85897c9ed9d17d8db649aec8c": {
-      "signature": "943ad725b4d44c254c1d92d1f90608ee83b7c021a73fdf1ec232aae581aa3b2d",
-      "title": "15 - EDITAL Nº15 – ALCE, DE 4 DE JANEIRO DE 2024- JUDICE LIVIA PESSOA TOSCANO",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "ebe9830cd92e466c75cd1428422ba40d987ac9c3d147d7814883ad228b9b8194": {
-      "signature": "e2aee603438c1204a4d0a0700dfca49aac0afc172009c40aaf5ce9b4c83b8a47",
-      "title": "01 - EDITAL DE DESISTÊNCIA Nº01-2022",
-      "last_seen": "2027-01-01T10:37:00-03:00",
-      "last_notified": "2027-01-01T10:37:00-03:00"
-    },
-    "d0965bb76152738bc8f0fe2ab193769b5b00f9edd98b6163ef9292edb0d3f68a": {
-      "signature": "46e6bd3e4169285d64fb10acf3665431693b58b2550df7de94f11b98b8f8c3e3",
-      "title": "01 - EDITAL DE PEDIDO DE FINAL DE FILA Nº01-2022",
-      "last_seen": "2027-01-01T14:25:36-03:00",
-      "last_notified": "2027-01-01T14:25:36-03:00"
-    },
-    "af2f23d74ea5b46730ef47557b74f7c66068b540dfdd7ddcbe2440cc26fb1a6c": {
-      "signature": "2a26cdcf47ea607d8b9b4f68eb41fb56ba342f3cd1f031631b9a2c6c69308574",
-      "title": "02 - EDITAL DE PEDIDO DE FINAL DE FILA Nº01-2023",
-      "last_seen": "2027-01-01T14:25:36-03:00",
-      "last_notified": "2027-01-01T14:25:36-03:00"
-    },
-    "de7ac8d301ad1892f91968e2ddf678eda16a621254f71115f5af5ff81ac28a17": {
-      "signature": "07f7b1156fcc5e29a1e17067d41b2f27909dd59e241b1e8049c24327bea99794",
-      "title": "03 - EDITAL DE PEDIDO DE FINAL DE FILA Nº02-2023",
-      "last_seen": "2027-01-01T14:25:36-03:00",
-      "last_notified": "2027-01-01T14:25:36-03:00"
-    },
-    "f4dda8df51064f1aafe6a39dff1bc62e39c796e58f53aac2d367b63a00b00b94": {
-      "signature": "f1693dec247aa4617a397fba9b8386b9d3bf3c2bcd120ec5c1386002c849f154",
-      "title": "04 - EDITAL DE PEDIDO DE FINAL DE FILA Nº03-2023",
-      "last_seen": "2027-01-01T14:25:36-03:00",
-      "last_notified": "2027-01-01T14:25:36-03:00"
-    },
-    "cb54eaa98a6271b6a4374928f58ee3b3a8f71f2a19cfb260b80148abb4655d6f": {
-      "signature": "8691e3b82f1cdd9da88f057961fafe988e81b66319ed7e9118c0aa50be3c2d3d",
-      "title": "05 - EDITAL DE PEDIDO DE FINAL DE FILA Nº04-2023",
-      "last_seen": "2027-01-01T14:25:36-03:00",
-      "last_notified": "2027-01-01T14:25:36-03:00"
-    },
-    "6b61ba42e1b17602c4123a5d7b1b6bf09168e229ad915077c821591610aef552": {
-      "signature": "adaaab086f7ab0a24e204d5b20323273d87a4cd692a4c2951194053fa89df805",
-      "title": "06 - EDITAL DE PEDIDO DE FINAL DE FILA Nº05-06-07-2023",
-      "last_seen": "2027-01-01T14:25:36-03:00",
-      "last_notified": "2027-01-01T14:25:36-03:00"
-    },
-    "f856eca9985d558185260a0012231860abe5276b244aec613a3792a7b04b11cb": {
-      "signature": "2777283c737fa00b0ff25dd961cfc40ec6fd6a3a3c11405de3c08ec5d847bf64",
-      "title": "CONCURSO PÚBLICO PARA O PROVIMENTO DE VAGAS PARA I... Visualizar",
-      "last_seen": "2027-01-01T14:25:36-03:00",
-      "last_notified": "2027-01-01T14:25:36-03:00"
     }
   }
 }

@@ -61,9 +61,10 @@ TERMOS_EXCLUIDOS = re.compile(
     r"homologa\w*|classifica\w*|impugna\w*|reembols\w*|suspens\w*|"
     r"pedido de isen[cç]\w*|lista de aprovados|respostas? aos recursos|"
     r"recurso contra o resultado|desist[eê]nci\w*|reintegra\w*|"
-    r"(?:sub[\s-]+)?judice|edital de cumprimento|nota oficial|"
-    r"cadernos? de provas?|provas? (?:de )?(?:acesso direto|pr[eé][\s-]+requisito)|"
-    r"portaria (?:de )?comiss[aã]o organizadora|comiss[aã]o organizadora do edital)\b",
+    r"(?:sub[\s_-]+)?judice|edital de cumprimento|nota oficial|"
+    r"cadernos? de provas?|provas?(?:[\s_-]+de)?[\s_-]+(?:acesso[\s_-]+direto|pr[eé][\s_-]+requisito)|"
+    r"portaria (?:de )?comiss[aã]o organizadora|comiss[aã]o organizadora do edital|"
+    r"pedido de final de fila|est[aá]gio|visualizar|^portaria\b(?!.*\b(?:abertura|reabertura)\b))\b",
     re.I,
 )
 TERMOS_RELEVANTES = re.compile(
@@ -294,16 +295,16 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
             break
 
     remuneracao = ""
-    m = re.search(r"(?:sal[aá]rio|remunera[cç][aã]o|vencimento|subs[ií]dio)[^.;]{0,100}?R\$\s?[\d.]+(?:,[\d]{2})?", texto, re.I)
+    m = re.search(r"(?:sal[aá]rio|remunera[cç][aã]o|vencimento|subs[ií]dio)[^.;]{0,100}?R\$\s?[\d.]+(?:,\d{2})?", texto, re.I)
     if m:
         remuneracao = limpar_texto(m.group(0))
     else:
-        m = re.search(r"R\$\s?[\d.]+(?:,[\d]{2})?", texto)
+        m = re.search(r"R\$\s?[\d.]+(?:,\d{2})?", texto)
         if m and re.search(r"sal[aá]rio|remunera[cç][aã]o|vencimento|subs[ií]dio", texto[max(0, m.start()-100):m.start()+40], re.I):
             remuneracao = m.group(0)
 
     taxa = ""
-    m = re.search(r"taxa de inscri[cç][aã]o[^.;]{0,100}?R\$\s?[\d.]+(?:,[\d]{2})?", texto, re.I)
+    m = re.search(r"taxa de inscri[cç][aã]o[^.;]{0,100}?R\$\s?[\d.]+(?:,\d{2})?", texto, re.I)
     if m:
         taxa = limpar_texto(m.group(0))
 
@@ -317,7 +318,7 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
             banca = nome
             break
 
-    area = extrair_valor_apos_rotulo(texto, [r"[áa]rea de atua[cç][aã]o\s*[:\-]", r"[áa]rea\s*[:\-]"])
+    area = extrair_valor_apos_rotulo(texto, [r"[áa]rea de atua[cç][aã]o\s*[:\\-]", r"[áa]rea\s*[:\\-]"])
     if not area:
         area = ""
 
@@ -331,7 +332,7 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
             prova = limpar_texto(m.group(0))
 
     local = str(fonte.get("local_padrao", ""))
-    match_local = re.search(r"(?:local de realiza[cç][aã]o|munic[ií]pio|cidade)\s*[:\-]\s*([^.;]{3,90})", texto, re.I)
+    match_local = re.search(r"(?:local de realiza[cç][aã]o|munic[ií]pio|cidade)\s*[:\\-]\s*([^.;]{3,90})", texto, re.I)
     if match_local:
         local = limpar_texto(match_local.group(1))
 
@@ -350,6 +351,7 @@ def extrair_campos(texto: str, titulo: str, edital_url: str, fonte: dict[str, An
         "Link Oficial do Edital": edital_url or NAO_INFORMADO,
         CAMPO_SITUACAO: situacao,
         "_titulo_chave": titulo,
+        "_fonte_nome": str(fonte.get("nome", "")),
     }
     return resultado
 
@@ -532,13 +534,14 @@ def buscar_fonte(fonte: dict[str, Any], sessao: requests.Session, limite_global:
     return ResultadoFonte(nome, url, concursos, erros, True, len(candidatos))
 
 
-def normalizar_chave(concurso: dict[str, str]) -> str:
+def normalizar_chave(concurso: dict[str, str], fonte_nome: str = "") -> str:
     """Gera uma chave estável baseada no título, órgão/local e fonte do edital."""
     titulo = concurso.get("_titulo_chave", "")
     base = "|".join([
         titulo.casefold().strip(),
         concurso.get("Órgão / Instituição", "").casefold().strip(),
         concurso.get("Local / Abrangência", "").casefold().strip(),
+        fonte_nome.casefold().strip(),  # Inclui nome da fonte para evitar colisão entre fontes
     ])
     return hashlib.sha256(base.encode("utf-8")).hexdigest()
 
@@ -575,7 +578,7 @@ def separar_novos(concursos: list[dict[str, str]], estado: dict[str, Any]) -> tu
     novos: list[dict[str, str]] = []
     agora = datetime.now(ZoneInfo("America/Fortaleza")).isoformat(timespec="seconds")
     for concurso in concursos:
-        chave = normalizar_chave(concurso)
+        chave = normalizar_chave(concurso, concurso.get("_fonte_nome", ""))
         sig = assinatura(concurso)
         anterior = itens.get(chave, {})
         if anterior.get("signature") != sig:
@@ -731,7 +734,7 @@ def main() -> int:
         # a execução e não a identidade dos editais.
         unicos: dict[str, dict[str, str]] = {}
         for item in resultados:
-            unicos[normalizar_chave(item)] = item
+            unicos[normalizar_chave(item, item.get("_fonte_nome", ""))] = item
         resultados = list(unicos.values())
         novos, estado_novo = separar_novos(resultados, estado_anterior)
         status = classificar_execucao(fontes, erros)
