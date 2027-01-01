@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-10-28T13:55:48-03:00",
+  "updated_at": "2027-01-01T10:37:00-03:00",
   "items": {
     "3176b518b1d9f990a92cb887d6b24dcd09843f2066a2417da94399c437bdcaa2": {
       "signature": "e96a6fa5b1cca48b9adca767362802a06fc7f8154dbe958bf1f02d12db1d10ca",
@@ -72,6 +72,78 @@
       "title": "PORTARIA",
       "last_seen": "2026-10-28T13:55:48-03:00",
       "last_notified": "2026-10-28T13:55:48-03:00"
+    },
+    "3536103f9ad990b9fc6887b01d1f7854cbb889072cf5da3f46f2dd4619b9e2a0": {
+      "signature": "1e436eae490d37b6e5c94f5c27474e12d47763e48820f56011540172bf006f24",
+      "title": "Edital 11/2026",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "decc6233dd62eac8a8462a10a4ad92abb20cd6ae0321f3a6a5ed32e8943233f1": {
+      "signature": "223ba3d0930363fd4083116fd95fdbd1b180c48523209b1d76ce52793124faba",
+      "title": "Edital 10/2026",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "de29e942767cb8df51319dcfc6a32d75e4a8f908a5151dd3b03996b925679fc5": {
+      "signature": "fdf41bef1222a7d136c482e03d5fb93ec13435f64a37a0795fbbdfba9fe043cc",
+      "title": "PROVA_ACESSO_DIRETO_EDITAL_12-2026",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "a44f7dae20bdad36155cd6f954430bb1ba15c348b8d19e9be7d99c19ca064cb6": {
+      "signature": "ce8e3d3be38be2056096d6d0aa05390571fa5ed5607996ff319111893d0aeb3c",
+      "title": "PROVA_PRÉ-REQUISITO_CARDIOLOGIA_EDITAL_12-2026",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "7aa9ecf4eb36918f3b31c48385661ef96771bed54b2931754060e2778a409b66": {
+      "signature": "8650181ec99036b963bcce67b4eca02cb35d54e46c1f45fb93cb5d4687722f7e",
+      "title": "PROVA_PRÉ-REQUISITO_NEONATOLOGIA_EDITAL_12-2026",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "191c83bff4a25889a33e3ec052bced8287d346c5da30bd3b539d73e2155f7bc0": {
+      "signature": "2a4ceb716481b9827df4529b5a1048772aed126ba76abf204e2de52f56ccec25",
+      "title": "NOTA OFICIAL - EDITAL 12/2026",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "635abdf1fa31b382a4fc5f4658ff247fa74a1a4db4719725e238a23bd2cc7232": {
+      "signature": "2fa14db68982b174a6fd7a47c337aff93f0a30a7c8c2e4d665a91c9e64c7c581",
+      "title": "13 - EDITAL DE CUMPRIMENTO N 02.2026 - REINTEGRAÇÃO SABRINA FERNANDES DE ANDRADE SUB JUDICE",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "afb5578f1d1c2b19acc47750e0e829aee591d3cf30c81c15b0368aa520892e4b": {
+      "signature": "a4ffce18f08a565084be05217805ae479b7d933080a6975ee335fc0217aea45e",
+      "title": "15 - EDITAL DE CUMPRIMENTO N 04.2026, DE 25 DE NOVEMBRO DE 2026 - REINTEGRAÇÃO",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "177f011ddb339d3eb14901a1f3c05ae8add604cc36732e271afffe97c3f4f3cf": {
+      "signature": "58020485d29562831f075ee7f7d12470cf6cd8270bcdc83d181b794f839f5bb3",
+      "title": "18 - EDITAL DE CUMPRIMENTO Nº 06.2026, DE 16 DE DEZEMBRO DE 2026 - REINTEGRAÇÃO - RANIERI MONTE E SILVA",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "df91b34dcb2655b5c7b21f194692afb46f02cfb5d9b3e6699331b5c01d6d9d5e": {
+      "signature": "913f341d97c54d3c12beaa6e80195e05e8557770dd25c7fc0138e88df68e1aa9",
+      "title": "19 - EDITAL DE CUMPRIMENTO Nº 07.2026, DE 16 DE DEZEMBRO DE 2026 - RES. DEF. OBJ - RANIERI MONTE E SILVA",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "ac572bbc846af7cf3e28791fd07a077266e2eaa85897c9ed9d17d8db649aec8c": {
+      "signature": "943ad725b4d44c254c1d92d1f90608ee83b7c021a73fdf1ec232aae581aa3b2d",
+      "title": "15 - EDITAL Nº15 – ALCE, DE 4 DE JANEIRO DE 2024- JUDICE LIVIA PESSOA TOSCANO",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
+    },
+    "ebe9830cd92e466c75cd1428422ba40d987ac9c3d147d7814883ad228b9b8194": {
+      "signature": "e2aee603438c1204a4d0a0700dfca49aac0afc172009c40aaf5ce9b4c83b8a47",
+      "title": "01 - EDITAL DE DESISTÊNCIA Nº01-2022",
+      "last_seen": "2027-01-01T10:37:00-03:00",
+      "last_notified": "2027-01-01T10:37:00-03:00"
     }
   }
 }
