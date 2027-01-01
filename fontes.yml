@@ -45,7 +45,7 @@ fontes:
       - "edital de abertura"
 
   - nome: "SAD-PE - Seleções simplificadas em andamento"
-    url: "https://www.sad.pe.gov.br/tabela-de-pagamento/64-concursos-e-selecoes-simplificadas/23208-selecoes-simplificadas-andamento"
+    url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/23208-selecoes-simplificadas-andamento"
     estado: "PE"
     local_padrao: "Estado de Pernambuco"
     max_links_por_execucao: 10

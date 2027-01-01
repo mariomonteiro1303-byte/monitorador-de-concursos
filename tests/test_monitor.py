@@ -1,5 +1,8 @@
 """Testes unitários sem depender da internet ou de credenciais SMTP."""
+import os
+import tempfile
 import unittest
+from pathlib import Path
 from datetime import date
 from unittest.mock import Mock, patch
 from bs4 import BeautifulSoup
@@ -210,6 +213,201 @@ class TestMonitor(unittest.TestCase):
         resultado = monitor.buscar_fonte({"nome": "Fonte teste", "url": "https://fonte.gov.br"}, sessao, 10)
         self.assertFalse(resultado.consultada)
         self.assertTrue(resultado.erros)
+
+
+    def test_rejeita_documentos_observados_nos_logs(self):
+        # Inclui títulos reais e variações com underscores de nomes de arquivos.
+        casos = (
+            "PROVA_ACESSO_DIRETO_EDITAL_12-2026",
+            "PROVA_PRÉ-REQUISITO_CARDIOLOGIA_EDITAL_12-2026",
+            "NOTA OFICIAL - EDITAL 12/2026",
+            "EDITAL DE CUMPRIMENTO Nº 02/2026 - REINTEGRAÇÃO",
+            "EDITAL Nº 15/2024 - candidato sub judice",
+            "EDITAL Nº 15 - ALCE - 04/01/2024 - JUDICE",
+            "EDITAL DE DESISTÊNCIA Nº 01-2022",
+            "Portaria Comissão Organizadora Edital 05/2026",
+            "Caderno de provas - Edital 01/2027",
+        )
+        fonte = {"link_allow_patterns": ["edital"]}
+        for titulo in casos:
+            with self.subTest(titulo=titulo):
+                self.assertTrue(monitor.tem_termo_excluido(titulo))
+                self.assertFalse(monitor.link_candidato(titulo, titulo, fonte))
+        # Portarias de abertura e reaberturas não são descartadas genericamente.
+        for titulo in ("Portaria Conjunta - Edital de abertura 01/2027",
+                       "Edital de reabertura de inscrições 02/2027"):
+            self.assertTrue(monitor.link_candidato(titulo, titulo, fonte))
+
+    def test_nome_do_arquivo_exclui_provas_com_rotulo_generico(self):
+        html = """
+        <section><h2>Edital de abertura 2027</h2>
+        <a href="/PROVA_ACESSO_DIRETO_EDITAL_2027.pdf">Baixar</a>
+        <a href="/Edital%20de%20Abertura%202027.pdf">Edital de abertura 2027</a>
+        </section>
+        """
+        soup = BeautifulSoup(html, "html.parser")
+        fonte = {"link_allow_patterns": ["edital"]}
+        links = monitor.coletar_links_candidatos(soup, "https://orgao.gov.br/concursos", fonte, 10)
+        self.assertEqual(len(links), 1)
+        self.assertIn("Abertura", links[0][1])
+        self.assertEqual(monitor.melhor_link_pdf(soup, "https://orgao.gov.br/concursos", fonte), links[0][1])
+
+    def test_url_vazia_e_ancora_nao_viram_pagina_de_origem(self):
+        for url in ("", "   ", "#", "#inicio"):
+            self.assertEqual(monitor.normalizar_url(url, "https://orgao.gov.br/concursos"), "")
+
+    def test_sessao_repete_somente_falhas_transitorias(self):
+        with monitor.criar_sessao() as sessao:
+            for protocolo in ("http://", "https://"):
+                retry = sessao.get_adapter(protocolo).max_retries
+                self.assertEqual(retry.total, 1)
+                self.assertEqual(retry.allowed_methods, frozenset({"GET"}))
+                self.assertIn(503, retry.status_forcelist)
+                self.assertNotIn(404, retry.status_forcelist)
+                self.assertNotIn(429, retry.status_forcelist)
+            self.assertEqual(sessao.headers["User-Agent"], monitor.USER_AGENT)
+        self.assertEqual(monitor.TIMEOUT, (10, 25))
+
+    @staticmethod
+    def resposta_html(url, html):
+        """Resposta HTTP simulada, suficiente para testar o fluxo sem rede."""
+        resposta = Mock()
+        resposta.url = url
+        resposta.text = html
+        resposta.content = html.encode("utf-8")
+        resposta.headers = {"Content-Type": "text/html; charset=utf-8"}
+        return resposta
+
+    def test_coleta_html_usa_uma_requisicao_por_pagina(self):
+        indice = "https://orgao.gov.br/concursos"
+        detalhe = "https://orgao.gov.br/edital-abertura-2027"
+        sessao = Mock()
+        sessao.get.side_effect = [
+            self.resposta_html(indice, '<a href="/edital-abertura-2027">Edital de abertura 2027</a>'),
+            self.resposta_html(detalhe, '<p>Concurso público. Inscrições de 01/02/2027 a 28/02/2027.</p>'),
+        ]
+        fonte = {"nome": "Teste", "url": indice, "link_allow_patterns": ["edital"]}
+        with patch("monitor.data_atual", return_value=date(2027, 1, 1)), patch("monitor.time.sleep"):
+            resultado = monitor.buscar_fonte(fonte, sessao, 10)
+        self.assertTrue(resultado.consultada)
+        self.assertEqual(resultado.candidatos, 1)
+        self.assertEqual(len(resultado.concursos), 1)
+        self.assertFalse(resultado.erros)
+        self.assertEqual(sessao.get.call_count, 2)
+
+    def test_falha_no_detalhe_fica_visivel_como_parcial(self):
+        indice = "https://orgao.gov.br/concursos"
+        sessao = Mock()
+        sessao.get.side_effect = [
+            self.resposta_html(indice, '<a href="/edital-abertura-2027">Edital de abertura 2027</a>'),
+            monitor.requests.ConnectionError("detalhe indisponível"),
+        ]
+        fonte = {"nome": "Teste", "url": indice, "link_allow_patterns": ["edital"]}
+        with patch("monitor.time.sleep"):
+            resultado = monitor.buscar_fonte(fonte, sessao, 10)
+        self.assertTrue(resultado.consultada)
+        self.assertEqual(resultado.candidatos, 1)
+        self.assertEqual(resultado.situacao, "Parcial")
+        self.assertFalse(resultado.concursos)
+        self.assertEqual(len(resultado.erros), 1)
+        self.assertIn("detalhe indisponível", resultado.erros[0])
+
+    def test_pdf_sem_texto_e_registrado_como_falha(self):
+        url = "https://orgao.gov.br/edital-abertura.pdf"
+        resposta = Mock()
+        resposta.url = url
+        resposta.content = b"%PDF-"
+        resposta.headers = {"Content-Type": "application/pdf"}
+        sessao = Mock()
+        sessao.get.return_value = resposta
+        with patch("monitor.extrair_texto_pdf", return_value=""):
+            resultado = monitor.buscar_fonte({"nome": "Teste PDF", "url": url}, sessao, 10)
+        self.assertFalse(resultado.consultada)
+        self.assertFalse(resultado.concursos)
+        self.assertIn("PDF sem texto pesquisável", resultado.erros[0])
+
+    def test_estado_corrompido_nao_reinicia_silenciosamente(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "monitor_state.json"
+            caminho.write_text("{", encoding="utf-8")
+            with patch("monitor.STATE_PATH", caminho):
+                with self.assertRaises(ValueError):
+                    monitor.carregar_estado()
+
+    def test_classificacao_execucao_distingue_cobertura(self):
+        ok = monitor.ResultadoFonte("A", "https://a.gov.br", [], [], True)
+        parcial = monitor.ResultadoFonte("B", "https://b.gov.br", [], ["PDF falhou"], True, 1)
+        falha = monitor.ResultadoFonte("C", "https://c.gov.br", [], ["timeout"], False)
+        self.assertEqual(monitor.classificar_execucao([ok], []), monitor.STATUS_COMPLETO)
+        self.assertEqual(monitor.classificar_execucao([ok, falha], falha.erros), monitor.STATUS_PARCIAL)
+        self.assertEqual(monitor.classificar_execucao([parcial], parcial.erros), monitor.STATUS_PARCIAL)
+        self.assertEqual(monitor.classificar_execucao([falha], falha.erros), monitor.STATUS_FALHA)
+
+    def executar_main_simulado(self, resultados, falha_smtp=False):
+        """Exercita o código principal sem consultar portais, gravar estado ou enviar e-mail."""
+        fontes = [{"nome": r.nome, "url": r.url} for r in resultados]
+        with patch.dict(os.environ, {"ENVIAR_EMAIL": "true", "GITHUB_STEP_SUMMARY": "", "GITHUB_ACTIONS": "false"}), \
+             patch("monitor.carregar_configuracao", return_value={"fontes": fontes}), \
+             patch("monitor.carregar_estado", return_value={"items": {}}), \
+             patch("monitor.criar_sessao"), \
+             patch("monitor.buscar_fonte", side_effect=resultados), \
+             patch("monitor.enviar_email") as email, \
+             patch("monitor.salvar_estado") as salvamento, \
+             patch("builtins.print"):
+            if falha_smtp:
+                email.side_effect = OSError("SMTP indisponível")
+            codigo = monitor.main()
+            return codigo, email, salvamento
+
+    def test_sucesso_parcial_envia_relatorio_e_persiste_novidade(self):
+        item = {"_titulo_chave": "Edital de abertura 2027", "Órgão / Instituição": "Órgão X",
+                "Local / Abrangência": "PI", "Link Oficial do Edital": "https://a.gov.br/edital"}
+        resultados = [
+            monitor.ResultadoFonte("A", "https://a.gov.br", [item], [], True, 1),
+            monitor.ResultadoFonte("B", "https://b.gov.br", [], ["timeout"], False),
+        ]
+        codigo, email, salvamento = self.executar_main_simulado(resultados)
+        self.assertEqual(codigo, 0)
+        email.assert_called_once()
+        salvamento.assert_called_once()
+        self.assertIn("SUCESSO PARCIAL", email.call_args.args[0])
+        self.assertIn("timeout", email.call_args.args[0])
+
+    def test_falha_total_retorna_erro_e_nao_persiste_estado(self):
+        resultados = [monitor.ResultadoFonte("A", "https://a.gov.br", [], ["timeout"], False)]
+        codigo, email, salvamento = self.executar_main_simulado(resultados)
+        self.assertEqual(codigo, 1)
+        email.assert_called_once()
+        self.assertIn("FALHA TOTAL", email.call_args.args[0])
+        salvamento.assert_not_called()
+
+    def test_falha_smtp_nao_persiste_novidade(self):
+        item = {"_titulo_chave": "Edital de abertura 2027", "Órgão / Instituição": "Órgão X",
+                "Local / Abrangência": "PI", "Link Oficial do Edital": "https://a.gov.br/edital"}
+        resultados = [monitor.ResultadoFonte("A", "https://a.gov.br", [item], [], True, 1)]
+        codigo, email, salvamento = self.executar_main_simulado(resultados, falha_smtp=True)
+        self.assertEqual(codigo, 1)
+        email.assert_called_once()
+        salvamento.assert_not_called()
+
+    def test_sem_novidade_nao_gera_gravacao_de_estado(self):
+        resultados = [monitor.ResultadoFonte("A", "https://a.gov.br", [], [], True)]
+        codigo, email, salvamento = self.executar_main_simulado(resultados)
+        self.assertEqual(codigo, 0)
+        email.assert_called_once()
+        self.assertIn("SUCESSO COMPLETO", email.call_args.args[0])
+        salvamento.assert_not_called()
+
+    def test_resumo_actions_informa_fonte_indisponivel(self):
+        resultado = monitor.ResultadoFonte("Fonte PE", "https://b.gov.br", [], ["timeout"], False)
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "resumo.md"
+            with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(caminho)}), patch("builtins.print") as saida:
+                monitor.registrar_resumo_actions([resultado], monitor.STATUS_PARCIAL, 0)
+            texto = caminho.read_text(encoding="utf-8")
+            self.assertIn("SUCESSO PARCIAL", texto)
+            self.assertIn("Fonte PE | Indisponível", texto)
+            self.assertIn("::warning", saida.call_args.args[0])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,15 @@
 # Monitor de Concursos
 
-Versão 2.0.1
+Versão 2.0.2
+
+## Correções da versão 2.0.2
+
+- Consultas HTTP com timeouts de conexão/leitura e uma tentativa adicional em falhas transitórias.
+- Reutilização de HTML já baixado e registro de falhas de documentos/PDFs.
+- Filtros para cadernos de prova, notas oficiais, desistências e atos judiciais; PDF sem texto é sinalizado para revisão.
+- Biblioteca fontTools para melhorar a leitura de fontes de determinados PDFs.
+- Uma coleta parcial permanece explícita no e-mail, no log e no resumo do Actions, sem mascarar falhas totais ou de envio.
+- Execuções enfileiradas leem o estado atualizado da main; o push do estado tenta integrar alterações externas sem sobrescrever conflitos.
 
 ## Correções da versão 2.0.1
 
@@ -18,11 +27,11 @@ Versão 2.0.1
 - Acrescenta o status das inscrições quando as datas/texto permitem uma classificação cautelosa.
 - Envia um e-mail com novos editais ou alterações de conteúdo.
 - Usa `monitor_state.json` para evitar o reenvio diário de um edital sem alterações.
-- Propaga falha de SMTP ou ausência total de fontes acessíveis para que o GitHub Actions mostre falha real.
+- Propaga falha de SMTP, ausência total de fontes acessíveis ou estado inválido para o GitHub Actions. Uma coleta parcial termina com aviso e resumo por fonte, não como falha integral.
 
 ## Fontes e cobertura
 
-As fontes em `fontes.yml` são uma primeira cobertura confirmada de páginas oficiais do Piauí, ALECE/Ceará, Pernambuco, Bahia e uma fonte municipal do Maranhão. A cobertura não é exaustiva para todos os órgãos/municípios. O Tocantins ainda precisa de um portal central funcional confirmado para ser habilitado sem inventar endpoint. A extração de páginas específicas precisa ser verificada pela execução real do GitHub Actions.
+As fontes em `fontes.yml` são uma primeira cobertura confirmada de páginas oficiais do Piauí, ALECE/Ceará, Pernambuco, Bahia e uma fonte municipal do Maranhão. A cobertura não é exaustiva para todos os órgãos/municípios. O Tocantins ainda precisa de um portal central funcional confirmado para ser habilitado sem inventar endpoint. A extração de páginas específicas precisa ser verificada pela execução real do GitHub Actions. A rota de seleções simplificadas de PE foi atualizada para a seção oficial de concursos; isso não comprova que o runner consiga alcançar o domínio.
 
 ## Segredos do GitHub
 
@@ -52,4 +61,8 @@ Se o workflow estiver desativado por inatividade, abra a aba Actions, selecione 
 
 ## Persistência de estado
 
-O workflow tem `contents: write` para gravar as chaves das oportunidades notificadas em `monitor_state.json`. Se as políticas do repositório bloquearem o token de Actions para fazer push, a etapa de persistência falhará; habilite permissões de leitura e gravação do `GITHUB_TOKEN` ou retire a persistência e aceite relatórios repetidos.
+O workflow tem `contents: write` para atualizar `monitor_state.json`. Executa somente na main e obtém o estado mais recente ao sair da fila. O estado só é gravado depois que o SMTP aceita uma notificação com novidades.
+
+Se houver uma mudança externa na main durante a coleta, o workflow tenta rebase e push novamente, sem usar force. Conflitos reais no arquivo de estado ou falhas de permissão/escrita continuam sendo sinalizados como falha; não são sobrescritos. Um envio aceito seguido de falha de persistência ainda pode exigir conferência manual e resultar em novo aviso na próxima coleta. A identidade dos registros existentes não foi migrada nesta versão.
+
+O relatório diário sem novidades continua sendo enviado, distinguindo cobertura completa de parcial. Em caso de falha total, o monitor tenta enviar o diagnóstico, não atualiza o estado e retorna erro. Para validação local sem e-mail ou persistência, defina `ENVIAR_EMAIL=false` antes de executar `python monitor.py`.

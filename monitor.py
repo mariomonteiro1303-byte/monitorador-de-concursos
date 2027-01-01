@@ -21,19 +21,21 @@ from email.message import EmailMessage
 from io import BytesIO
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import requests
 import yaml
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "fontes.yml"
 STATE_PATH = BASE_DIR / "monitor_state.json"
-TIMEOUT = 25
-USER_AGENT = "Mozilla/5.0 (compatible; MonitorConcursos/2.0.1; +https://github.com/)"
+TIMEOUT = (10, 25)  # conexão e leitura, em segundos
+USER_AGENT = "Mozilla/5.0 (compatible; MonitorConcursos/2.0.2; +https://github.com/)"
 NAO_INFORMADO = "Não informado"
 CAMPOS = [
     "Órgão / Instituição",
@@ -49,13 +51,19 @@ CAMPOS = [
     "Link Oficial do Edital",
 ]
 CAMPO_SITUACAO = "Situação das Inscrições"
+STATUS_COMPLETO = "SUCESSO COMPLETO"
+STATUS_PARCIAL = "SUCESSO PARCIAL"
+STATUS_FALHA = "FALHA TOTAL"
 
 # Termos que normalmente indicam atos posteriores, e não abertura de inscrições.
 TERMOS_EXCLUIDOS = re.compile(
     r"\b(retifica\w*|resultad\w*|gabarit\w*|convoca\w*|nomea\w*|"
     r"homologa\w*|classifica\w*|impugna\w*|reembols\w*|suspens\w*|"
     r"pedido de isen[cç]\w*|lista de aprovados|respostas? aos recursos|"
-    r"recurso contra o resultado)\b",
+    r"recurso contra o resultado|desist[eê]nci\w*|reintegra\w*|"
+    r"(?:sub[\s-]+)?judice|edital de cumprimento|nota oficial|"
+    r"cadernos? de provas?|provas? (?:de )?(?:acesso direto|pr[eé][\s-]+requisito)|"
+    r"portaria (?:de )?comiss[aã]o organizadora|comiss[aã]o organizadora do edital)\b",
     re.I,
 )
 TERMOS_RELEVANTES = re.compile(
@@ -84,6 +92,36 @@ class ResultadoFonte:
     concursos: list[dict[str, str]]
     erros: list[str]
     consultada: bool
+    candidatos: int = 0
+
+    @property
+    def situacao(self) -> str:
+        """Distingue indisponibilidade, falhas de documentos e consulta sem itens."""
+        if not self.consultada:
+            return "Indisponível"
+        if self.erros:
+            return "Parcial"
+        return "Acessível"
+
+
+def criar_sessao() -> requests.Session:
+    """Configura uma tentativa adicional somente para falhas HTTP transitórias."""
+    sessao = requests.Session()
+    sessao.headers.update({"User-Agent": USER_AGENT})
+    # Limita o tempo de espera por fonte e não repete respostas permanentes
+    # (ex.: 403/404) ou limites de requisição (429).
+    politica = Retry(
+        total=1, connect=1, read=1, status=1,
+        allowed_methods=frozenset({"GET"}),
+        status_forcelist=(408, 500, 502, 503, 504),
+        backoff_factor=0.5,
+        raise_on_status=False,
+        respect_retry_after_header=False,
+    )
+    adaptador = HTTPAdapter(max_retries=politica)
+    sessao.mount("https://", adaptador)
+    sessao.mount("http://", adaptador)
+    return sessao
 
 
 def carregar_configuracao() -> dict[str, Any]:
@@ -110,15 +148,29 @@ def limpar_texto(texto: str) -> str:
 
 def normalizar_url(url: str, base_url: str) -> str:
     """Transforma caminho relativo em URL absoluta e elimina fragmentos."""
-    partes = urlparse(urljoin(base_url, (url or "").strip()))
+    caminho = (url or "").strip()
+    if not caminho or caminho.startswith("#"):
+        return ""
+    partes = urlparse(urljoin(base_url, caminho))
     if partes.scheme not in ("http", "https"):
         return ""
     return partes._replace(fragment="").geturl()
 
 
 def tem_termo_excluido(texto: str) -> bool:
-    """Evita tratar retificações, resultados e convocações como editais novos."""
-    return bool(TERMOS_EXCLUIDOS.search(texto or ""))
+    """Filtra títulos/nomes de arquivos de atos que não abrem inscrições."""
+    # Nomes de arquivos frequentemente usam underscores no lugar de espaços.
+    normalizado = limpar_texto(unquote(texto or "").replace("_", " "))
+    if TERMOS_EXCLUIDOS.search(normalizado):
+        return True
+    # Cadernos de questões ou arquivos intitulados PROVA não são editais.
+    return bool(re.match(r"^(?:\d+\s*[-.]?\s*)?(?:provas?|caderno)\b", normalizado, re.I))
+
+
+def url_documento_excluido(url: str) -> bool:
+    """Verifica o nome final do arquivo, sem confundir diretórios com títulos."""
+    nome = urlparse(url).path.rsplit("/", 1)[-1]
+    return tem_termo_excluido(nome)
 
 
 def texto_html(html: str) -> tuple[BeautifulSoup, str]:
@@ -344,7 +396,7 @@ def coletar_links_candidatos(soup: BeautifulSoup, pagina_url: str, fonte: dict[s
     resultado = []
     for ancora in soup.select(seletor):
         href = normalizar_url(ancora.get("href", ""), pagina_url)
-        if not href or href in vistos:
+        if not href or href in vistos or url_documento_excluido(href):
             continue
         titulo = limpar_texto(ancora.get_text(" ", strip=True))
         contexto = texto_contexto_link(ancora)
@@ -365,17 +417,21 @@ def coletar_links_candidatos(soup: BeautifulSoup, pagina_url: str, fonte: dict[s
     return resultado
 
 
-def baixar_conteudo(url: str, sessao: requests.Session) -> tuple[str, str, str]:
-    """Baixa página HTML ou PDF e devolve tipo, texto extraído e URL final."""
+def baixar_conteudo(url: str, sessao: requests.Session) -> tuple[str, str, str, BeautifulSoup | None]:
+    """Baixa uma única vez e preserva o DOM quando o conteúdo é HTML."""
     resposta = sessao.get(url, timeout=TIMEOUT, allow_redirects=True)
     resposta.raise_for_status()
     content_type = (resposta.headers.get("Content-Type") or "").lower()
     final_url = resposta.url
     is_pdf = "application/pdf" in content_type or resposta.content[:5] == b"%PDF-" or urlparse(final_url).path.lower().endswith(".pdf")
     if is_pdf:
-        return "pdf", extrair_texto_pdf(resposta.content), final_url
-    _, texto = texto_html(resposta.text)
-    return "html", texto, final_url
+        texto = extrair_texto_pdf(resposta.content)
+        if not texto:
+            # Não transformar um PDF escaneado/vazio em oportunidade só pelo título.
+            raise ValueError("PDF sem texto pesquisável; requer OCR ou conferência manual")
+        return "pdf", texto, final_url, None
+    soup, texto = texto_html(resposta.text)
+    return "html", texto, final_url, soup
 
 
 def melhor_link_pdf(soup: BeautifulSoup, pagina_url: str, fonte: dict[str, Any]) -> str:
@@ -385,7 +441,7 @@ def melhor_link_pdf(soup: BeautifulSoup, pagina_url: str, fonte: dict[str, Any])
         href = normalizar_url(ancora.get("href", ""), pagina_url)
         texto = limpar_texto(ancora.get_text(" ", strip=True))
         alvo = f"{texto} {href}"
-        if not href or tem_termo_excluido(texto):
+        if not href or tem_termo_excluido(texto) or url_documento_excluido(href):
             continue
         eh_pdf = ".pdf" in urlparse(href).path.lower() or bool(re.search(r"download|arquivo|documento", href, re.I))
         if eh_pdf and (TERMOS_RELEVANTES.search(alvo) or not texto):
@@ -398,81 +454,82 @@ def melhor_link_pdf(soup: BeautifulSoup, pagina_url: str, fonte: dict[str, Any])
     return candidatos[0][1]
 
 
-def consultar_candidato(titulo: str, url: str, contexto: str, fonte: dict[str, Any], sessao: requests.Session) -> dict[str, str] | None:
-    """Abre a página do candidato, procura PDF de abertura e extrai os campos."""
+def consultar_candidato(titulo: str, url: str, contexto: str, fonte: dict[str, Any], sessao: requests.Session, erros: list[str]) -> dict[str, str] | None:
+    """Consulta um candidato, distinguindo descarte normal de falha de leitura."""
+    nome = str(fonte.get("nome", "Fonte sem nome"))
     try:
-        tipo, texto_detalhe, url_final = baixar_conteudo(url, sessao)
+        # O filtro do título/arquivo também protege chamadas diretas à função.
+        if tem_termo_excluido(titulo) or url_documento_excluido(url):
+            return None
+        tipo, texto_detalhe, url_final, soup = baixar_conteudo(url, sessao)
+        if url_documento_excluido(url_final):
+            return None
         texto_completo = limpar_texto(f"{contexto} {texto_detalhe}")
         link_oficial = url_final
-        if tipo == "html":
-            # Prioriza um PDF de abertura explicitamente ligado à página oficial.
-            try:
-                resposta = sessao.get(url_final, timeout=TIMEOUT)
-                resposta.raise_for_status()
-                soup, _ = texto_html(resposta.text)
-                url_pdf = melhor_link_pdf(soup, url_final, fonte)
-                if url_pdf:
-                    time.sleep(0.15)  # reduz a frequência de acessos ao portal
-                    tipo_pdf, texto_pdf, url_pdf_final = baixar_conteudo(url_pdf, sessao)
-                    if tipo_pdf == "pdf" and texto_pdf:
+        if tipo == "html" and soup is not None:
+            # Reutiliza o DOM em vez de baixar a página novamente.
+            url_pdf = melhor_link_pdf(soup, url_final, fonte)
+            if url_pdf:
+                try:
+                    time.sleep(0.15)
+                    tipo_pdf, texto_pdf, url_pdf_final, _ = baixar_conteudo(url_pdf, sessao)
+                    if tipo_pdf == "pdf" and not url_documento_excluido(url_pdf_final):
                         texto_completo = limpar_texto(f"{texto_completo} {texto_pdf}")
                         link_oficial = url_pdf_final
-            except (requests.RequestException, ValueError) as erro:
-                logger.warning("Não foi possível ler PDF ligado a %s: %s", url_final, erro)
+                    else:
+                        raise ValueError("link não retornou um PDF de abertura válido")
+                except (requests.RequestException, ValueError, OSError) as erro:
+                    # Ainda é possível extrair o HTML; a cobertura fica sinalizada
+                    # como parcial, não como coleta integralmente bem-sucedida.
+                    mensagem = f"{nome}: não foi possível ler o documento {url_pdf}: {erro}"
+                    erros.append(mensagem)
+                    logger.warning("%s", mensagem)
         if not texto_completo:
-            return None
+            raise ValueError("documento sem conteúdo textual")
         concurso = extrair_campos(texto_completo, titulo, link_oficial, fonte)
-        # Não publica resultado, retificação, convocação ou ato semelhante como abertura.
-        if tem_termo_excluido(titulo):
-            return None
         if concurso[CAMPO_SITUACAO].startswith("Inscrições encerradas"):
             return None
-        # Não há confirmação suficiente para remover um caso desconhecido. Ele sai com aviso.
+        # Casos sem confirmação continuam com aviso para conferência humana.
         return concurso
     except (requests.RequestException, ValueError, OSError) as erro:
-        logger.warning("Falha ao consultar candidato %s (%s): %s", titulo, url, erro)
+        mensagem = f"{nome}: falha ao consultar candidato {url}: {erro}"
+        erros.append(mensagem)
+        logger.warning("%s", mensagem)
         return None
 
 
 def buscar_fonte(fonte: dict[str, Any], sessao: requests.Session, limite_global: int) -> ResultadoFonte:
-    """Consulta uma fonte e registra falhas individualmente."""
+    """Consulta uma fonte uma única vez e contabiliza problemas nos detalhes."""
     nome = str(fonte.get("nome", "Fonte sem nome"))
     url = str(fonte.get("url", "")).strip()
     erros: list[str] = []
     try:
-        tipo, texto, url_final = baixar_conteudo(url, sessao)
+        tipo, texto, url_final, soup = baixar_conteudo(url, sessao)
     except (requests.RequestException, ValueError, OSError) as erro:
-        mensagem = f"{nome}: falha de acesso a {url}: {erro}"
-        logger.error(mensagem)
+        mensagem = f"{nome}: falha de acesso/leitura de {url}: {erro}"
+        logger.error("%s", mensagem)
         return ResultadoFonte(nome, url, [], [mensagem], False)
 
     if tipo == "pdf":
+        if tem_termo_excluido(nome) or url_documento_excluido(url_final):
+            return ResultadoFonte(nome, url, [], [], True, 1)
         item = extrair_campos(texto, nome, url_final, fonte)
-        if not item[CAMPO_SITUACAO].startswith("Inscrições encerradas"):
-            return ResultadoFonte(nome, url, [item], [], True)
-        return ResultadoFonte(nome, url, [], [], True)
+        concursos = [] if item[CAMPO_SITUACAO].startswith("Inscrições encerradas") else [item]
+        return ResultadoFonte(nome, url, concursos, [], True, 1)
 
-    # Baixa novamente apenas para preservar o DOM e coletar links sem perder a estrutura.
-    try:
-        resposta = sessao.get(url_final, timeout=TIMEOUT)
-        resposta.raise_for_status()
-        soup, texto_index = texto_html(resposta.text)
-    except requests.RequestException as erro:
-        return ResultadoFonte(nome, url, [], [f"{nome}: falha ao interpretar a página: {erro}"], False)
-
+    if soup is None:
+        return ResultadoFonte(nome, url, [], [f"{nome}: HTML não interpretável"], False)
     candidatos = coletar_links_candidatos(soup, url_final, fonte, int(fonte.get("max_links_por_execucao", limite_global)))
     concursos: list[dict[str, str]] = []
     for titulo, link, contexto in candidatos:
         time.sleep(0.15)
-        concurso = consultar_candidato(titulo, link, contexto, fonte, sessao)
+        concurso = consultar_candidato(titulo, link, contexto, fonte, sessao, erros)
         if concurso:
             concursos.append(concurso)
 
-    # Algumas páginas já exibem os dados do concurso sem link de detalhe útil.
-    # Não tratar o índice inteiro como um edital para evitar falsos positivos.
     if not candidatos:
         logger.info("%s: página acessível, nenhum link de abertura reconhecido.", nome)
-    return ResultadoFonte(nome, url, concursos, erros, True)
+    return ResultadoFonte(nome, url, concursos, erros, True, len(candidatos))
 
 
 def normalizar_chave(concurso: dict[str, str]) -> str:
@@ -494,17 +551,22 @@ def assinatura(concurso: dict[str, str]) -> str:
 
 
 def carregar_estado() -> dict[str, Any]:
-    """Lê o registro persistente de editais já enviados em execuções anteriores."""
+    """Lê o estado e interrompe a execução se um registro existente for inválido."""
     if not STATE_PATH.exists():
         return {"items": {}}
+    # Reiniciar silenciosamente um arquivo corrompido poderia reenviar todos
+    # os editais já notificados. Falha explícita permite restaurar o arquivo.
     try:
         with STATE_PATH.open("r", encoding="utf-8") as arquivo:
             estado = json.load(arquivo)
-        if isinstance(estado, dict) and isinstance(estado.get("items"), dict):
-            return estado
-    except (OSError, json.JSONDecodeError):
-        logger.warning("Estado persistente inválido. Será iniciado um registro novo.")
-    return {"items": {}}
+    except (OSError, json.JSONDecodeError) as erro:
+        raise ValueError(f"Estado persistente inválido: {STATE_PATH.name}") from erro
+    if not isinstance(estado, dict) or not isinstance(estado.get("items"), dict):
+        raise ValueError("Estado persistente inválido: objeto items ausente")
+    if any(not isinstance(item, dict) or not isinstance(item.get("signature"), str)
+           for item in estado["items"].values()):
+        raise ValueError("Estado persistente inválido: registro sem assinatura")
+    return estado
 
 
 def separar_novos(concursos: list[dict[str, str]], estado: dict[str, Any]) -> tuple[list[dict[str, str]], dict[str, Any]]:
@@ -541,7 +603,43 @@ def salvar_estado(estado: dict[str, Any]) -> None:
     temporario.replace(STATE_PATH)
 
 
-def formatar_relatorio(concursos: list[dict[str, str]], erros: list[str], total_encontrado: int) -> str:
+def classificar_execucao(fontes: list[ResultadoFonte], erros: list[str]) -> str:
+    """Uma fonte indisponível não equivale à falha integral da coleta."""
+    if not any(fonte.consultada for fonte in fontes):
+        return STATUS_FALHA
+    if erros or any(not fonte.consultada for fonte in fontes):
+        return STATUS_PARCIAL
+    return STATUS_COMPLETO
+
+
+def registrar_resumo_actions(fontes: list[ResultadoFonte], status: str, novos: int) -> None:
+    """Publica o diagnóstico resumido no GitHub Actions, sem dados de e-mail."""
+    if status == STATUS_PARCIAL and os.getenv("GITHUB_ACTIONS") == "true":
+        # Uma execução parcial passa, mas fica explicitamente marcada com aviso.
+        print("::warning title=Coleta parcial::Uma ou mais fontes ou documentos falharam. Consulte o resumo.")
+    caminho = os.getenv("GITHUB_STEP_SUMMARY")
+    if not caminho:
+        return
+    linhas = [
+        "## Diagnóstico da coleta",
+        f"**Resultado:** {status}",
+        f"**Itens novos/alterados:** {novos}",
+        "",
+        "| Fonte | Situação | Candidatos | Itens extraídos | Erros |",
+        "| --- | --- | ---: | ---: | ---: |",
+    ]
+    for fonte in fontes:
+        nome = fonte.nome.replace("|", "/").replace("\n", " ")
+        linhas.append(f"| {nome} | {fonte.situacao} | {fonte.candidatos} | {len(fonte.concursos)} | {len(fonte.erros)} |")
+    try:
+        with Path(caminho).open("a", encoding="utf-8") as arquivo:
+            arquivo.write("\n".join(linhas) + "\n")
+    except OSError as erro:
+        logger.warning("Não foi possível gravar resumo do Actions: %s", erro)
+
+
+def formatar_relatorio(concursos: list[dict[str, str]], erros: list[str], total_encontrado: int,
+                       fontes: list[ResultadoFonte] | None = None) -> str:
     """Monta o relatório com os 11 campos obrigatórios e uma situação complementar."""
     linhas = [
         "MONITOR DE ABERTURA DE EDITAIS DE CONCURSOS PÚBLICOS",
@@ -549,6 +647,14 @@ def formatar_relatorio(concursos: list[dict[str, str]], erros: list[str], total_
         f"Oportunidades novas/alteradas nesta execução: {len(concursos)}",
         "",
     ]
+    if fontes is not None:
+        status = classificar_execucao(fontes, erros)
+        fontes_ok = sum(fonte.consultada for fonte in fontes)
+        linhas.extend([f"Resultado da coleta: {status}", f"Fontes acessíveis: {fontes_ok}/{len(fontes)}", ""])
+        for fonte in fontes:
+            linhas.append(f"- {fonte.nome}: {fonte.situacao}; {fonte.candidatos} candidato(s), "
+                         f"{len(fonte.concursos)} item(ns), {len(fonte.erros)} erro(s)")
+        linhas.append("")
     if concursos:
         for indice, concurso in enumerate(concursos, start=1):
             novidade = concurso.get("_novidade", "Oportunidade")
@@ -599,49 +705,51 @@ def enviar_email(corpo: str) -> None:
 
 
 def main() -> int:
-    """Executa consulta, notifica novos editais e registra estado somente após envio."""
+    """Coleta, relata cobertura e preserva o estado somente após SMTP aceito."""
     try:
         config = carregar_configuracao()
-        sessao = requests.Session()
-        sessao.headers.update({"User-Agent": USER_AGENT})
+        # Validar antes da coleta evita notificar novamente com estado inválido.
+        estado_anterior = carregar_estado()
         resultados: list[dict[str, str]] = []
         erros: list[str] = []
-        fontes_ok = 0
+        fontes: list[ResultadoFonte] = []
         limite = int(config.get("max_links_por_fonte", 12))
-        for fonte in config["fontes"]:
-            if not isinstance(fonte, dict) or not fonte.get("url"):
-                erros.append("Entrada de fonte inválida ou sem URL.")
-                continue
-            resultado = buscar_fonte(fonte, sessao, limite)
-            resultados.extend(resultado.concursos)
-            erros.extend(resultado.erros)
-            fontes_ok += int(resultado.consultada)
-            logger.info("Fonte %s: %d itens extraídos; consultada=%s", resultado.nome, len(resultado.concursos), resultado.consultada)
+        with criar_sessao() as sessao:
+            for fonte in config["fontes"]:
+                if not isinstance(fonte, dict) or not fonte.get("url"):
+                    resultado = ResultadoFonte("Fonte inválida", "", [], ["Entrada de fonte inválida ou sem URL."], False)
+                else:
+                    resultado = buscar_fonte(fonte, sessao, limite)
+                fontes.append(resultado)
+                resultados.extend(resultado.concursos)
+                erros.extend(resultado.erros)
+                logger.info("Fonte %s: %s; %d candidatos, %d itens extraídos, %d erros",
+                            resultado.nome, resultado.situacao, resultado.candidatos,
+                            len(resultado.concursos), len(resultado.erros))
 
-        # Remove duplicatas da mesma execução usando o identificador estável.
+        # Preserva as chaves existentes do estado nesta versão; altera apenas
+        # a execução e não a identidade dos editais.
         unicos: dict[str, dict[str, str]] = {}
         for item in resultados:
             unicos[normalizar_chave(item)] = item
         resultados = list(unicos.values())
-        estado_anterior = carregar_estado()
         novos, estado_novo = separar_novos(resultados, estado_anterior)
-        relatorio = formatar_relatorio(novos, erros, len(resultados))
+        status = classificar_execucao(fontes, erros)
+        relatorio = formatar_relatorio(novos, erros, len(resultados), fontes)
         print(relatorio)
+        registrar_resumo_actions(fontes, status, len(novos))
 
-        # Envia relatório de sucesso ou relatório de falha; a falha SMTP encerra o job.
         if os.getenv("ENVIAR_EMAIL", "true").lower() in ("1", "true", "sim", "yes"):
             enviar_email(relatorio)
-            # Só atualiza o estado depois do SMTP aceitar o envio para evitar perder alertas.
-            if fontes_ok > 0:
+            # O estado só é alterado se houve fonte acessível e novidade real.
+            if status != STATUS_FALHA and novos:
                 salvar_estado(estado_novo)
 
-        # Qualquer fonte que falhou fica visível como falha do workflow após o relatório.
-        if fontes_ok == 0:
+        if status == STATUS_FALHA:
             logger.error("Nenhuma fonte foi consultada com sucesso.")
             return 1
-        if erros:
-            logger.error("Uma ou mais fontes falharam. Verifique os avisos do relatório.")
-            return 1
+        if status == STATUS_PARCIAL:
+            logger.warning("Coleta parcial. Consulte os avisos de fontes/documentos no relatório.")
         return 0
     except Exception:
         logger.exception("Execução do monitor falhou.")
