@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T15:02:13-03:00",
+  "updated_at": "2027-01-01T15:26:04-03:00",
   "items": {
     "3176b518b1d9f990a92cb887d6b24dcd09843f2066a2417da94399c437bdcaa2": {
       "signature": "e96a6fa5b1cca48b9adca767362802a06fc7f8154dbe958bf1f02d12db1d10ca",
@@ -96,6 +96,90 @@
       "title": "01 - EDITAL N.º 01/2026 - ABERTURA DO CONCURSO",
       "last_seen": "2027-01-01T15:02:13-03:00",
       "last_notified": "2027-01-01T15:02:13-03:00"
+    },
+    "c50e6d53130d651b9e84318f0351bb4a37a34f2a50f930fb135db91a4af009e2": {
+      "signature": "735b51579d05500ba56074c94975bc4fd9d660dc050a78f585078f46f29e9427",
+      "title": "Concurso Público Nacional Unificado 2",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "e9f47aff9a735fb1db87f9e866473859f3fe7009aeb50bd13685e2e592f71de8": {
+      "signature": "e8672cce5a31436a0e42c6f4fd6066c168cc1e0b42851a5d9b616cbd38c33ca3",
+      "title": "Concurso Público para a Prefeitura de Macaé",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "a207bb132a0fd5749a4c85572b98d864ee8369362a9c5640062eeda9ca106067": {
+      "signature": "65a70b7970373d5ece69490b5e8595cad7acd5c9ec3da7d8d00db483db62d1ee",
+      "title": "Concurso Público para o Banco Central do Brasil",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "02520d71bdee8f397f0b28d3986493cbb03abcdccd4c5e28dca6b65996ca9f88": {
+      "signature": "b5db9e5830ea3aff9c452d3899abc9b3417bfe78dd23d622e07e2c7a936870fc",
+      "title": "Concurso Público para o Conselho Regional de Odontologia do Paraná – CRO/PR",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "6631e2edd64631d5d3dd49f487f87027c665263ff1e6a90bb0403610e78e86af": {
+      "signature": "060fadfb22e84d48321f2bb00f6a37f47ca65bbd77e11725e0485f8bfa437bdc",
+      "title": "Concurso Público para Conselho Regional de Psicologia da 5ª Região – CRP/05",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "74bd720b6f65009f38147845f28bc11c25395b4415eee128b6302b173bba7d1f": {
+      "signature": "8669f386bf4810b3caadef15d2f44fdb9faf1477a4c919a03f4ffad74add3838",
+      "title": "Concurso Público para a Agência de Águas do Estado de São Paulo - SP Águas",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "a15ef23c51e2c649ca94c32765bc65dd4ba971a53ee536b91cff2776847e9776": {
+      "signature": "7ac232f47663ede31e46ebed1e88a77916150dee12b93099b17126d3f5930241",
+      "title": "Concurso Público para Tribunal de Justiça do Estado da Paraíba",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "704124dcc6fd81fca6502ad29b6dce35a028527d033ee6628209ad2acc244a9b": {
+      "signature": "7afdea1b9cfdd624273c28c7573ecfdc7d20d2f04ad3b0a62130e0c29c3568e7",
+      "title": "Processo Seletivo Público para a Agência Brasileira de Desenvolvimento Industrial – ABDI",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "633c39107ddc088a2e0e2abbc7d5e2dd9c82794b78d6a29709f50ccb2bd4c300": {
+      "signature": "85222afd07a396de9d5e2a63d81791e33de9ec394cb74efcbc20cc814de01e88",
+      "title": "Concurso Público para o Tribunal de Justiça do Estado de Santa Catarina - Juiz Substituto (2026)",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "ec8e3bf7ffd26136b4e3f5b0e55ee36c49cd7132d4e115ddb54d56a42f8438c0": {
+      "signature": "76c9877d7dc612500124def6fc067360690b8121f9d48f39ebcb3fb2283074e2",
+      "title": "Concurso Público para Indústrias Nucleares do Brasil S.A. - INB",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "2f3a473b539e2953bf1e30750ec71aa403604432b7c0e5a2eb207590f8f292f5": {
+      "signature": "6806dec6e60f9ff2c0442060318493c596b38992b4161187714ae61b76cb0556",
+      "title": "Concurso Público para Tribunal de Justiça do Estado do Amapá - Juiz de Direito Substituto",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "fed5e4e61567c50687e73ea2dd56bc937818053532257e62598eb50f09544769": {
+      "signature": "afaa1e403e9bf5e21177a6dbddd4469e87919cc18bb12f6fb9396d5d6e827636",
+      "title": "Concurso Público para a Prefeitura Municipal do Salvador 2026 - Guarda Municipal",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "7a689b16e5c81743e070d787ac293fb918ab1b195448439426bb3d63ad7c77e2": {
+      "signature": "ed140977b57c4d8ac866c7522d95c01375aeb2aba42219404ea6d4e941186e4a",
+      "title": "Bahia Mais Digital",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "ac82f14b2948a4e7d2523d8daa19ab61a97f6d2d8ce8d81529265cf85b77540d": {
+      "signature": "4f07ee92b91689f4933e64e67e0fac5ec142850c1cfa3f4d1750257d04de14bb",
+      "title": "Saiba mais",
+      "last_seen": "2027-01-01T15:26:04-03:00",
+      "last_notified": "2027-01-01T15:26:04-03:00"
     }
   }
 }
