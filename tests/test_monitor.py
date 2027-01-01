@@ -1,7 +1,7 @@
 """Testes unitários sem depender da internet ou de credenciais SMTP."""
 import unittest
-from datetime import date, timedelta
-from unittest.mock import Mock
+from datetime import date
+from unittest.mock import Mock, patch
 from bs4 import BeautifulSoup
 
 import monitor
@@ -34,10 +34,51 @@ class TestMonitor(unittest.TestCase):
         self.assertEqual(fim, date(2026, 11, 30))
 
     def test_classifica_periodo_expirado(self):
-        ontem = date.today() - timedelta(days=1)
-        anteontem = ontem - timedelta(days=10)
-        status = monitor.classificar_situacao("Edital publicado", anteontem, ontem)
+        # A data simulada não depende do dia em que o GitHub Actions roda.
+        with patch("monitor.data_atual", return_value=date(2026, 12, 1)):
+            status = monitor.classificar_situacao(
+                "Edital publicado", date(2026, 11, 1), date(2026, 11, 30)
+            )
         self.assertTrue(status.startswith("Inscrições encerradas"))
+
+    def test_classifica_limites_do_periodo_na_virada_do_ano(self):
+        # As inscrições permanecem abertas inclusive no primeiro e no último dia.
+        inicio, fim = date(2026, 12, 30), date(2027, 1, 3)
+        casos = (
+            (date(2026, 12, 29), "Inscrições futuras"),
+            (inicio, "Inscrições abertas"),
+            (date(2027, 1, 1), "Inscrições abertas"),
+            (fim, "Inscrições abertas"),
+            (date(2027, 1, 4), "Inscrições encerradas"),
+        )
+        for hoje, esperado in casos:
+            with self.subTest(hoje=hoje), patch("monitor.data_atual", return_value=hoje):
+                status = monitor.classificar_situacao("Edital publicado", inicio, fim)
+                self.assertTrue(status.startswith(esperado), status)
+
+    def test_data_atual_utiliza_fuso_do_relatorio(self):
+        # Verifica que a classificação usa a data civil de Fortaleza, não UTC.
+        from datetime import datetime, timezone
+        instante = datetime(2027, 1, 1, 1, 30, tzinfo=timezone.utc)
+        with patch("monitor.datetime") as relogio:
+            relogio.now.side_effect = lambda fuso: instante.astimezone(fuso)
+            self.assertEqual(monitor.data_atual(), date(2026, 12, 31))
+
+    def test_filtros_das_fontes_aceitam_anos_distintos(self):
+        # Usa os filtros reais do YAML, sem acessar páginas externas.
+        fontes = {fonte["nome"]: fonte for fonte in monitor.carregar_configuracao()["fontes"]}
+        casos = (
+            ("ALECE - Concursos da Assembleia Legislativa do Ceará", "Edital 01/{ano}"),
+            ("SAD-PE - Seleções simplificadas em andamento", "Seleção 01/{ano}"),
+            ("SAD-PE - Seleções simplificadas em andamento", "Professor 01/{ano}"),
+            ("SAEB-BA - Editais da Secretaria da Administração da Bahia", "Concurso público 01/{ano}"),
+            ("SAEB-BA - Editais da Secretaria da Administração da Bahia", "Seleção Reda 01/{ano}"),
+        )
+        for fonte, modelo in casos:
+            for ano in (2026, 2027, 2028):
+                titulo = modelo.format(ano=ano)
+                with self.subTest(fonte=fonte, titulo=titulo):
+                    self.assertTrue(monitor.link_candidato(titulo, titulo, fontes[fonte]))
 
     def test_extrai_campos_sem_inventar_dados(self):
         texto = (
@@ -140,14 +181,28 @@ class TestMonitor(unittest.TestCase):
             "link_allow_patterns": ["edital de abertura"],
             "max_links_por_execucao": 4,
         }
-        resultado = monitor.buscar_fonte(fonte, SessaoFalsa(), 4)
-        self.assertTrue(resultado.consultada)
-        self.assertEqual(len(resultado.concursos), 1)
-        item = resultado.concursos[0]
-        self.assertEqual(item["Período de Inscrição"], "01/11/2026 a 30/11/2026")
-        self.assertEqual(item["Data da Prova"], "20/12/2026")
-        self.assertEqual(item["Link Oficial do Edital"], detalhe_url)
-        self.assertTrue(item[monitor.CAMPO_SITUACAO].startswith("Inscrições futuras"))
+        # Simula as quatro fases sem alterar o relógio do computador.
+        casos = (
+            (date(2026, 10, 31), "Inscrições futuras"),
+            (date(2026, 11, 1), "Inscrições abertas"),
+            (date(2026, 11, 30), "Inscrições abertas"),
+            (date(2026, 12, 1), None),
+        )
+        for hoje, esperado in casos:
+            with self.subTest(hoje=hoje), patch("monitor.data_atual", return_value=hoje):
+                resultado = monitor.buscar_fonte(fonte, SessaoFalsa(), 4)
+                self.assertTrue(resultado.consultada)
+                self.assertFalse(resultado.erros)
+                # Editais encerrados devem continuar sendo descartados.
+                if esperado is None:
+                    self.assertEqual(len(resultado.concursos), 0)
+                    continue
+                self.assertEqual(len(resultado.concursos), 1)
+                item = resultado.concursos[0]
+                self.assertEqual(item["Período de Inscrição"], "01/11/2026 a 30/11/2026")
+                self.assertEqual(item["Data da Prova"], "20/12/2026")
+                self.assertEqual(item["Link Oficial do Edital"], detalhe_url)
+                self.assertTrue(item[monitor.CAMPO_SITUACAO].startswith(esperado))
 
     def test_http_request_nao_sucesso_nao_vira_lista_vazia(self):
         sessao = Mock()

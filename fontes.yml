@@ -1,6 +1,8 @@
 # Fontes oficiais iniciais. A cobertura NÃO é exaustiva para todos os municípios
 # ou órgãos estaduais. Cada fonte deve ser revalidada periodicamente.
 # Os filtros de links priorizam editais de abertura e excluem atos posteriores.
+# Quando o título exige um ano, o padrão 20[0-9]{2} aceita editais de vários anos;
+# a situação das inscrições é avaliada no monitor, independentemente do ano do título.
 max_links_por_fonte: 10
 somente_abertos_ou_nao_confirmados: true
 estados_prioritarios: [PI, CE, MA, PE, BA, TO]
@@ -24,9 +26,9 @@ fontes:
     local_padrao: "Ceará, Assembleia Legislativa"
     max_links_por_execucao: 10
     link_allow_patterns:
-      - "edital.*2026"
+      - "edital.*20[0-9]{2}"
       - "edital de abertura"
-      - "concurso público.*2026"
+      - "concurso público.*20[0-9]{2}"
 
   - nome: "SAD-PE - Concursos em andamento"
     url: "https://www.sad.pe.gov.br/concursos-e-selecoes-simplificadas/64-concursos-e-selecoes-simplificadas/74-concursos-em-andamento"
@@ -49,13 +51,13 @@ fontes:
     max_links_por_execucao: 10
     link_allow_patterns:
       - "seleção simplificada"
-      - "seleção.*2026"
+      - "seleção.*20[0-9]{2}"
       - "processo seletivo"
       - "edital de abertura"
-      - "nível superior.*2026"
-      - "nível técnico.*2026"
-      - "professor.*2026"
-      - "analista.*2026"
+      - "nível superior.*20[0-9]{2}"
+      - "nível técnico.*20[0-9]{2}"
+      - "professor.*20[0-9]{2}"
+      - "analista.*20[0-9]{2}"
 
   - nome: "SAEB-BA - Editais da Secretaria da Administração da Bahia"
     url: "https://www.ba.gov.br/administracao/editais"
@@ -64,9 +66,9 @@ fontes:
     max_links_por_execucao: 10
     link_allow_patterns:
       - "Edital de Abertura de Inscrições"
-      - "Seleção Reda.*2026"
-      - "processo seletivo.*2026"
-      - "concurso público.*2026"
+      - "Seleção Reda.*20[0-9]{2}"
+      - "processo seletivo.*20[0-9]{2}"
+      - "concurso público.*20[0-9]{2}"
 
   - nome: "Prefeitura de Feira Nova do Maranhão - Concursos"
     url: "https://www.feiranovadomaranhao.ma.gov.br/concursos"

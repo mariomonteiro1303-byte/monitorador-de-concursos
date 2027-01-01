@@ -1,0 +1,34 @@
+name: CI - Testes do Monitor
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# A CI valida o código sem executar a coleta, enviar e-mail ou persistir estado.
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: python -m pip install -r requirements.txt
+
+      - name: Validar sintaxe
+        run: python -m py_compile monitor.py test_smtp.py
+
+      - name: Executar testes unitários e de regressão
+        run: python -m unittest discover -s tests -v
