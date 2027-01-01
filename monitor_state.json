@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T15:26:04-03:00",
+  "updated_at": "2027-01-01T15:51:36-03:00",
   "items": {
     "3176b518b1d9f990a92cb887d6b24dcd09843f2066a2417da94399c437bdcaa2": {
       "signature": "e96a6fa5b1cca48b9adca767362802a06fc7f8154dbe958bf1f02d12db1d10ca",
@@ -146,16 +146,16 @@
       "last_notified": "2027-01-01T15:26:04-03:00"
     },
     "633c39107ddc088a2e0e2abbc7d5e2dd9c82794b78d6a29709f50ccb2bd4c300": {
-      "signature": "85222afd07a396de9d5e2a63d81791e33de9ec394cb74efcbc20cc814de01e88",
+      "signature": "94c73fb40ece0587834c15826b0bcb21c0eaad8260a410e35f6998241f98d82f",
       "title": "Concurso Público para o Tribunal de Justiça do Estado de Santa Catarina - Juiz Substituto (2026)",
-      "last_seen": "2027-01-01T15:26:04-03:00",
-      "last_notified": "2027-01-01T15:26:04-03:00"
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
     },
     "ec8e3bf7ffd26136b4e3f5b0e55ee36c49cd7132d4e115ddb54d56a42f8438c0": {
-      "signature": "76c9877d7dc612500124def6fc067360690b8121f9d48f39ebcb3fb2283074e2",
+      "signature": "d0c6876874892401e16d55e55248aeaef9ff54394a991e09b9ecf516f66327bf",
       "title": "Concurso Público para Indústrias Nucleares do Brasil S.A. - INB",
-      "last_seen": "2027-01-01T15:26:04-03:00",
-      "last_notified": "2027-01-01T15:26:04-03:00"
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
     },
     "2f3a473b539e2953bf1e30750ec71aa403604432b7c0e5a2eb207590f8f292f5": {
       "signature": "6806dec6e60f9ff2c0442060318493c596b38992b4161187714ae61b76cb0556",
@@ -164,10 +164,10 @@
       "last_notified": "2027-01-01T15:26:04-03:00"
     },
     "fed5e4e61567c50687e73ea2dd56bc937818053532257e62598eb50f09544769": {
-      "signature": "afaa1e403e9bf5e21177a6dbddd4469e87919cc18bb12f6fb9396d5d6e827636",
+      "signature": "3eedb52fc0eab6f75e6c9732ac6cf87634f8766f7f2c9a367dd5b266934d6030",
       "title": "Concurso Público para a Prefeitura Municipal do Salvador 2026 - Guarda Municipal",
-      "last_seen": "2027-01-01T15:26:04-03:00",
-      "last_notified": "2027-01-01T15:26:04-03:00"
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
     },
     "7a689b16e5c81743e070d787ac293fb918ab1b195448439426bb3d63ad7c77e2": {
       "signature": "ed140977b57c4d8ac866c7522d95c01375aeb2aba42219404ea6d4e941186e4a",
@@ -180,6 +180,96 @@
       "title": "Saiba mais",
       "last_seen": "2027-01-01T15:26:04-03:00",
       "last_notified": "2027-01-01T15:26:04-03:00"
+    },
+    "0ac2f92407dea005a236c111206cc70b0cd7e19a4184d5f2a6c8e5bf5b8267da": {
+      "signature": "f9ce0900d731eaa0ac26812779ca1afc5c5ce96abbe533e1cd6c9d8dfa4ae061",
+      "title": "Concurso Público Nacional Unificado 2",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "ad9e364abf0127dc289e17a0fbdc3f5af99aad07082d41342e097d25ec886697": {
+      "signature": "af4afbf6abd3a311d9d8d7e3c8919b4848ce6ac1a1580e833f7655d29ba5983c",
+      "title": "Concurso Público para a Prefeitura de Macaé",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "6cd2d35eac52cb8f7cfb58ec8ce939a31f24b5e7b797c922f085f84e4c6d0e7a": {
+      "signature": "7366d885a8868f57bccb7bf5a98026bd19edd6a4b9148e5e6bacb632a5ec9184",
+      "title": "Concurso Público para o Conselho Regional de Odontologia do Paraná – CRO/PR",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "afdfc51b084ba3427fe482cad13391ece08dcb2e45edd218a2c9b196aafd8b79": {
+      "signature": "c33dac408cb37a46d51caff03672abe3723b4fdaa3904e389882b7af9080c8d9",
+      "title": "Concurso Público para Conselho Regional de Psicologia da 5ª Região – CRP/05",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "dbd18d5005684d1976756aa9b06d20354ae005aadfa032c91a092f0ea2f7703e": {
+      "signature": "390e562317275f7b9eaf987876a605575dffa84f434f67eb8cb72e027503d9da",
+      "title": "Concurso Público para a Agência de Águas do Estado de São Paulo - SP Águas",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "80d21a21a87cf39738fcf2cf7b23c29ec0737a4185090bd827a6f5d6b2ce455e": {
+      "signature": "08f61f7347a4cb23551c478590cde82c0cc9f8e719bef7fc3ff820515ddebabd",
+      "title": "Concurso Público para Tribunal de Justiça do Estado da Paraíba",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "da169b2f7d45124f6a47cc4d75efdbe61d4dc213795d0724b7a0f2fd06f0aabb": {
+      "signature": "95f1808d29913639df6576712bea6edc68b0b411e0a4a0e1438c7c68ed08b914",
+      "title": "Processo Seletivo Público para a Agência Brasileira de Desenvolvimento Industrial – ABDI",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "697ec93a8df3abe560036eef93852ee777e476e4bcb213b4ea3468d694008469": {
+      "signature": "8fc1b36ff42cf20f66af6a50dd7fd6513f49f81d74f8fdcecdc2e206832fe596",
+      "title": "EDITAL SESAPI/UESPI Nº 08/2026",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "c41687915b58bcec197a4293f6fa06161cb0b156ab3aff4b37a33cd00f038289": {
+      "signature": "8fc989013b5b6348368cd85e7d44733728d468b3f6c36be6d5e11ca86ab3bd66",
+      "title": "REABERTURA EDITAL SESAPI/UESPI Nº 08/2026",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "2fbf5eb5821be70b043a08a8d57b226a9aa689b44629ec094e349b0b13bef3b6": {
+      "signature": "ff2bdf2a9548aaee859195714b8cd5e00e6709f83b7338b998a7942c99532556",
+      "title": "EDITAL SESAPI/UESPI Nº 07/202",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "d2ca7f8976bf230437a7528788add08b5f1efc1baffa4cec543c5d0812dcab15": {
+      "signature": "e49bafd43f16e0176cba2d5a531cfe49c0841f1a0b2fb32984e68304b3dec21c",
+      "title": "EDITAL SESAPI/UESPI Nº 06/202",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "86cb788e51bb9e0d6f28153a4474d9d4379560f0e081b5a2f8ca9f21f6734569": {
+      "signature": "362ae2a28944d83d0e38403ab3a5ad86975f6dad71793499ac0b0cf2fc991606",
+      "title": "REABERTURA EDITAL SESAPI/UESPI Nº 06/2026",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "7b6cae06018b72b99f9e45b3fbdc0430ff0c1231ab2026fa72ff6c9f639d24b9": {
+      "signature": "d5f2fac6c6762b393e051368919e70629f34270eed3966562a5cc4e2aeec9034",
+      "title": "01 - EDITAL N.º 01/2026 - ABERTURA DO CONCURSO",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "28101c8ac47c6225bdfd906df8d7e6bc2b9a292ae23473cdc8ab0bfaf8a5c512": {
+      "signature": "5930f80f8141982aa17719b7070447f29611d1b254bc7ba1927b36e8398baea6",
+      "title": "Bahia Mais Digital",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
+    },
+    "459babfe994e82de0df2f1b245ef9dc0c3c073370df4d7d2117859af8c8a92a2": {
+      "signature": "9047ba45cdd16c23f00a6c979a42b089149dd9c8a717269f8434444c50c792db",
+      "title": "Saiba mais",
+      "last_seen": "2027-01-01T15:51:36-03:00",
+      "last_notified": "2027-01-01T15:51:36-03:00"
     }
   }
 }
