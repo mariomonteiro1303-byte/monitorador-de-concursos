@@ -33,7 +33,7 @@ BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "fontes.yml"
 STATE_PATH = BASE_DIR / "monitor_state.json"
 TIMEOUT = 25
-USER_AGENT = "Mozilla/5.0 (compatible; MonitorConcursos/2.0; +https://github.com/)"
+USER_AGENT = "Mozilla/5.0 (compatible; MonitorConcursos/2.0.1; +https://github.com/)"
 NAO_INFORMADO = "Não informado"
 CAMPOS = [
     "Órgão / Instituição",
@@ -181,9 +181,16 @@ def extrair_periodo_inscricao(texto: str) -> tuple[str, date | None, date | None
     return "", None, None
 
 
+def data_atual() -> date:
+    """Retorna a data civil no fuso utilizado pelo relatório e pelo estado."""
+    # Isola o relógio para testes determinísticos e evita a mudança de dia
+    # antecipada quando o monitor é executado em um servidor com horário UTC.
+    return datetime.now(ZoneInfo("America/Fortaleza")).date()
+
+
 def classificar_situacao(texto: str, inicio: date | None, fim: date | None) -> str:
     """Classifica com base em datas e termos expressos na fonte, com cautela."""
-    agora = date.today()
+    agora = data_atual()
     janela = texto[:25000]
     # As datas do período de inscrição prevalecem sobre rótulos vagos como "vigente".
     if fim and fim < agora:

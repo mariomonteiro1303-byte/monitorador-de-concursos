@@ -1,5 +1,14 @@
 # Monitor de Concursos
 
+Versão 2.0.1
+
+## Correções da versão 2.0.1
+
+- Testes de inscrições com relógio controlado, incluindo início, fim, encerramento e virada do ano.
+- Classificação pela data civil de `America/Fortaleza`, inclusive em runners UTC.
+- Filtros de títulos sem dependência de um ano fixo.
+- CI de Pull Requests independente da coleta real, sem credenciais SMTP e sem alteração do estado.
+
 ## O que esta versão faz
 
 - Consulta páginas de fontes oficiais configuradas em `fontes.yml`.
@@ -38,6 +47,8 @@ python -m unittest discover -s tests -v
 Teste de e-mail manual no GitHub: Actions > Teste de envio de e-mail > Run workflow.
 
 Teste completo: Actions > Monitor de Concursos > Run workflow.
+
+Se o workflow estiver desativado por inatividade, abra a aba Actions, selecione Monitor de Concursos e reative-o após revisar e integrar as correções. Execute o teste completo manualmente para confirmar as fontes e o SMTP. A CI de PR valida somente sintaxe e testes isolados; não comprova o acesso aos portais oficiais.
 
 ## Persistência de estado
 
